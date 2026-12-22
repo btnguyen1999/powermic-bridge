@@ -21,10 +21,22 @@ details ol { padding-left: 24px; }
 @media(prefers-reduced-motion:reduce){tr[data-key],#last-input{transition:none}}
 </style></head><body><main>
 <header><div><h1>PowerMic Bridge</h1><p>PowerMic II · USB Host remapper</p></div><div class="bar"><button id="connect" class="primary">Connect Feather</button><button id="disconnect" disabled>Disconnect</button></div></header>
-<section><h2>Connected input</h2><div id="info">Not connected</div><p id="mode">Offline</p><div class="bar"><button id="learn" disabled>Learn buttons</button><button id="run" disabled>Run saved mappings</button><button id="save" class="primary" disabled>Save to Feather</button></div><p id="message" role="status"></p><p>In Learn mode, physical button presses identify the inputs without sending dictation commands. Assign each input, save, then select Run.</p></section>
-<section><h2>Button assignments</h2><div id="last-input" role="status" aria-live="polite"><span class="status">Last press</span><strong id="last-key">—</strong><span id="last-action"></span></div><p id="live-note" hidden></p><div id="empty" class="empty">Connect the Feather and a macro pad to get started.</div><table id="table" hidden><thead><tr><th>Physical input</th><th>PowerMic II action</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
-<section><h2>Available native actions</h2><p>Transcribe, Previous field, Dictate, Next field, Rewind, Fast forward, Stop / Play, Custom left, Enter / Select, Custom right. Labels describe the HID functions; PowerScribe settings control the actual behavior.</p><div class="bar"><button id="restore" disabled>Update / restore mode</button></div><p>Update mode restarts the board with its drive writable.</p>
-<details id="upgrade"><summary>Firmware update for live button highlighting</summary>
+<section><h2>Connected input</h2><div id="info">Not connected</div><p id="mode">Offline</p><div class="bar"><button id="learn" disabled>Learn buttons</button><button id="run" disabled>Run saved mappings</button><button id="save" class="primary" disabled>Save to Feather</button></div><p id="message" role="status"></p><p>Learn mode pauses all output. Press the physical buttons you want to assign, save, then select Run.</p><div class="bar"><button id="keyboard-mode" disabled>Enable keyboard output</button><span id="keyboard-status" class="status"></span></div><p id="keyboard-note">Standard keyboard assignments require the optional combined-mode firmware update below.</p></section>
+<section><h2>Button assignments</h2><div id="last-input" role="status" aria-live="polite"><span class="status">Last press</span><strong id="last-key">—</strong><span id="last-action"></span></div><p id="live-note" hidden></p><div id="empty" class="empty">Connect the Feather and a macro pad to get started.</div><table id="table" hidden><thead><tr><th>Physical input</th><th>Output action</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
+<section><h2>Available outputs</h2><p>Transcribe, Previous field, Dictate, Next field, Rewind, Fast forward, Stop / Play, Custom left, Enter / Select, Custom right. Labels describe the HID functions; PowerScribe settings control the actual behavior. Combined mode also supports letters, numbers, punctuation, function keys and common navigation keys.</p><div class="bar"><button id="restore" disabled>Update / restore mode</button></div><p>Update mode restarts the board with its drive writable.</p>
+<details id="keyboard-upgrade"><summary>Keyboard + PowerMic firmware update (v3)</summary>
+<p>Install v3 to add optional standard keyboard output. It starts in the original PowerMic-only mode. Enabling combined mode changes the USB HID descriptor; PowerScribe compatibility must be re-tested. Disable combined mode here to return to the original descriptor.</p>
+<a class="download" href="PowerMic_Keyboard_Update.zip" download>Download v3 keyboard update (.zip)</a>
+<ol>
+<li>On your home PC, back up all files on CIRCUITPY. Unplug the DOIO from the Feather's USB-A port.</li>
+<li>Connect the Feather here, click Update / restore mode, then extract the v3 ZIP.</li>
+<li>Copy boot.py, code.py and pm_core.py from the ZIP's CIRCUITPY folder to the actual CIRCUITPY drive. Keep all existing mapping files, libraries and other files.</li>
+<li>Reset the Feather and reconnect the DOIO and this page. Confirm your PowerMic outputs still work in original mode.</li>
+<li>Click Enable keyboard output. The Feather reboots; reconnect here, then Learn buttons. Choose a Keyboard key for a physical button, Save to Feather and Run saved mappings.</li>
+<li>Test standard keys in Notepad at home. Verify the PowerMic reports and compatibility with your approved PowerScribe setup. To revert, disable keyboard output, or restore the three backed-up firmware files.</li>
+</ol>
+<p>v3 imports existing PowerMic mappings into a separate profile file; the original v1/v2 mapping file stays untouched. Normal keyboard keys follow your Windows keyboard layout. Keyboard output is limited to single keys (no text macros or shortcut combinations). No audio is added.</p></details>
+<details id="upgrade"><summary>Legacy firmware update for live button highlighting (v2)</summary>
 <p>Learn-mode highlights work with your existing firmware. To see physical button highlights while running your saved mappings, install the optional v2 update. Your mappings and USB HID identity stay unchanged.</p>
 <a class="download" href="PowerMic_Live_Highlight_Update.zip" download>Download firmware update (.zip)</a>
 <ol>
@@ -35,11 +47,17 @@ details ol { padding-left: 24px; }
 <li>Test all your existing mappings with your monitor before using the update on your approved workstation. If needed, restore the original two files from your backup via Update / restore mode or CircuitPython safe mode.</li>
 </ol>
 <p>V2 has desktop software tests but has not been tested on physical hardware. The previously verified version remains compatible with this page.</p></details><details><summary>Connection log</summary><pre id="log"></pre></details></section>
-<p>This prototype does not send audio, keyboard shortcuts, or automatic dictation presses. Use only on your personal test PC until approved and validated.</p>
+<p>This prototype sends only configured HID button and keyboard events, not audio or automatic dictation presses. Use only on your personal test PC until approved and validated.</p>
 </main><script>
 "use strict";
 const $=id=>document.getElementById(id);
 const actions=[[1,"Transcribe"],[2,"Previous field"],[4,"Dictate"],[8,"Next field"],[16,"Rewind"],[32,"Fast forward"],[64,"Stop / Play"],[128,"Custom left"],[256,"Enter / Select"],[512,"Custom right"]];
+const letters=Array.from({length:26},(_,i)=>[4+i,String.fromCharCode(65+i)]);
+const digits=Array.from({length:10},(_,i)=>[30+i,String((i+1)%10)]);
+const commonKeys=[[40,"Enter"],[41,"Escape"],[42,"Backspace"],[43,"Tab"],[44,"Space"],[45,"-"],[46,"="],[47,"["],[48,"]"],[49,"Backslash"],[50,"Non-US #"],[51,";"],[52,"Apostrophe"],[53,"Grave accent"],[54,","],[55,"."],[56,"/"],[57,"Caps Lock"],[73,"Insert"],[74,"Home"],[75,"Page Up"],[76,"Delete"],[77,"End"],[78,"Page Down"],[79,"Right arrow"],[80,"Left arrow"],[81,"Down arrow"],[82,"Up arrow"]];
+const functions=[...Array.from({length:12},(_,i)=>[58+i,"F"+(i+1)]),...Array.from({length:12},(_,i)=>[104+i,"F"+(i+13)])];
+const keyGroups=[["Letters",letters],["Numbers",digits],["Common keys",commonKeys],["Function keys",functions]];
+const names=new Map([...actions.map(([v,n])=>[String(v),n]),...keyGroups.flatMap(([,keys])=>keys.map(([v,n])=>["kbd:"+v,"Keyboard: "+n]))]);
 let port=null, reader=null, writer=null, reading=null, board=null, mapping={}, dirty=false, saving=false, closing=false;
 const flashUntil=new Map(), flashTimers=new Map(), FLASH_MS=650;
 let lastFlashTimer=null;
@@ -58,8 +76,8 @@ function highlight(key){
     for(const row of $("rows").children)if(row.dataset.key===key)row.classList.remove("pressed");
   },FLASH_MS));
   $("last-key").textContent=key;
-  const assigned=actions.find(([bit])=>bit===mapping[key]);
-  $("last-action").textContent=assigned?"· "+assigned[1]:"· Unassigned";
+  const assigned=names.get(String(mapping[key]));
+  $("last-action").textContent=assigned?"· "+assigned:"· Unassigned";
   $("last-input").classList.add("active");
   clearTimeout(lastFlashTimer);
   lastFlashTimer=setTimeout(()=>$("last-input").classList.remove("active"),FLASH_MS);
@@ -71,6 +89,11 @@ function render(){
   $("connect").disabled=!!port;
   $("disconnect").disabled=!port||closing;
   $("restore").disabled=!online||saving;
+  const keyboardSupported=!!board?.keyboard_supported, keyboardEnabled=!!board?.keyboard_enabled;
+  $("keyboard-mode").disabled=!online||!keyboardSupported||saving||dirty;
+  $("keyboard-mode").textContent=keyboardEnabled?"Disable keyboard output":"Enable keyboard output";
+  $("keyboard-status").textContent=!online?"":keyboardSupported?(keyboardEnabled?"Combined PowerMic + keyboard mode":"Original PowerMic-only mode"):"Firmware update required";
+  $("keyboard-note").textContent=!keyboardSupported?"Standard keyboard assignments require the optional v3 firmware update below.":keyboardEnabled?"Keyboard output is enabled. Test new mappings in Notepad and verify PowerScribe compatibility before use.":"Enable keyboard output to assign normal keyboard keys. This reboots the Feather and changes its HID descriptor.";
   $("learn").disabled=!usable||saving;
   $("run").disabled=!usable||!board.learn||dirty||saving;
   $("save").disabled=!editable||!dirty;
@@ -88,9 +111,20 @@ function render(){
     if((flashUntil.get(key)||0)>Date.now())tr.classList.add("pressed");
     id.textContent=key;id.className="row-id";
     const select=document.createElement("select");select.setAttribute("aria-label","Action for "+key);
-    for(const [bit,name] of [[0,"Unassigned"],...actions]){const op=document.createElement("option");op.value=bit;op.textContent=name;select.append(op);}
+    const addOption=(parent,val,name)=>{const op=document.createElement("option");op.value=String(val);op.textContent=name;parent.append(op);};
+    addOption(select,0,"Unassigned");
+    const powerGroup=document.createElement("optgroup");powerGroup.label="PowerMic II";
+    for(const [bit,name] of actions)addOption(powerGroup,bit,name);
+    select.append(powerGroup);
+    if(board?.keyboard_supported){
+      for(const [label,keys] of keyGroups){
+        const group=document.createElement("optgroup");group.label="Keyboard · "+label;group.disabled=!board.keyboard_enabled;
+        for(const [usage,name] of keys)addOption(group,"kbd:"+usage,"Keyboard: "+name);
+        select.append(group);
+      }
+    }
     select.value=String(mapping[key]);select.disabled=!editable;
-    select.onchange=()=>{mapping[key]=Number(select.value);dirty=true;render();};
+    select.onchange=()=>{mapping[key]=select.value.startsWith("kbd:")?select.value:Number(select.value);dirty=true;render();};
     value.append(select);
     const del=document.createElement("button");del.textContent="Remove";del.disabled=!editable;del.onclick=()=>{delete mapping[key];dirty=true;render();};remove.append(del);
     tr.append(id,value,remove);$("rows").append(tr);
@@ -114,6 +148,8 @@ function onMessage(msg){
       status("Detected "+msg.key+". Choose its action.");
     }
     highlight(msg.key);
+  }else if(msg.type==="ack"&&msg.cmd==="keyboard-mode"){
+    status("Restarting with the selected USB output mode. Reconnect the Feather when it appears again.");
   }else if(msg.type==="ack"&&msg.cmd==="restore"){
     status("Restarting in update mode. Copy the selected update or backup files before resetting again.");
   }else if(msg.type==="ack"&&msg.cmd==="save"){
@@ -160,6 +196,12 @@ function doSend(msg){return send(msg).catch(e=>{saving=false;status(e.message,tr
 $("connect").onclick=connect;
 $("disconnect").onclick=()=>disconnect();
 $("restore").onclick=()=>{if(confirm("Restart with CIRCUITPY writable? Copy your update or original backup files before the next reset."))doSend({cmd:"restore"})};
+$("keyboard-mode").onclick=()=>{
+  if(!board?.keyboard_supported||dirty)return;
+  const enable=!board.keyboard_enabled;
+  const message=enable?"Enable combined PowerMic + keyboard mode? The Feather will restart with a changed HID descriptor. Test at home before using PowerScribe.":"Disable keyboard output and return to the original PowerMic-only descriptor? The Feather will restart; keyboard assignments remain saved but inactive.";
+  if(confirm(message))doSend({cmd:"keyboard-mode",on:enable});
+};
 $("learn").onclick=()=>doSend({cmd:"learn",on:true});
 $("run").onclick=()=>doSend({cmd:"learn",on:false});
 $("save").onclick=()=>{saving=true;render();const cleaned=Object.fromEntries(Object.entries(mapping).filter(([,v])=>v));doSend({cmd:"save",device:board.device,mapping:cleaned})};
