@@ -257,7 +257,7 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 <p id="pm-note" role="status">Choose the Feather’s PowerMicII-NS interface in the browser’s device picker. If an original PowerMic is also connected, select the Feather’s entry. If the entries are indistinguishable, stop here and identify the Feather on a separate test PC.</p>
 <strong id="pm-current" role="status">Waiting for a button press</strong><span id="pm-count"></span>
 <label for="pm-trace">PowerMic reports</label><textarea id="pm-trace" readonly spellcheck="false" aria-label="PowerMic reports" placeholder="Press Dictate once, release it, then press Next field once."></textarea>
-<p>Expected payloads are <code>00 04 00</code> for Dictate, <code>00 08 00</code> for Next field, and <code>00 00 00</code> on release. Report ID 2 is normal in combined keyboard mode. ID 0 is normal in PowerMic-only mode.</p>
+<p>Expected payloads are <code>00 04 00</code> for Dictate, <code>00 08 00</code> for Next field, and <code>00 00 00</code> on release. Report ID 0 is expected in PowerMic-only mode and the separate-interface update. Report ID 2 is used by the older shared-interface keyboard mode.</p>
 <p>The monitor filters for the PowerMic collection and ignores keyboard reports. Results stay in this tab’s memory. It sends no HID output or feature requests and does not edit mappings or PowerScribe preferences.</p>
 <p>If Dictate and its release appear correctly, that confirms the button reports reach Windows through this monitor. It does not prove PowerScribe received or acted on them. If browser access fails, keep the error message. Do not change browser security policies. Stop the monitor before comparing normal PowerScribe behavior.</p>
 </div></details>
@@ -267,14 +267,29 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 <div class="settings-line"><p>Make the CIRCUITPY drive writable for updates or recovery.</p><button id="restore" disabled>Update / restore mode</button></div>
 
 
-<details id="usb-compat-test" open><summary>Investigating Dictate after v6</summary>
+
+<details id="separate-upgrade" open><summary>Separate PowerMic + keyboard update (v7)</summary>
+<p>This v5-based release keeps PowerMic’s original report format, with no report ID. Regular keyboard output uses a second HID interface. It requires the included custom CircuitPython 11.0.0 UF2 for the Adafruit Feather RP2040 USB Host.</p>
+<a class="download" href="PowerMic_Separate_Interfaces_Update.zip" download>Download separate-interface update (.zip)</a>
+<ol>
+<li>On your home PC, exit PowerScribe, unplug the keypad, and back up the entire CIRCUITPY drive privately. If the drive is hidden, connect this page and choose Update / restore mode in Feather settings.</li>
+<li>Extract the ZIP. While CIRCUITPY is writable, copy all five Python files from the ZIP’s CIRCUITPY folder into the root of your actual CIRCUITPY drive, replacing existing files. Keep libraries, profiles and the keyboard-mode flag.</li>
+<li>Hold the Feather’s BOOT button, tap RESET, then release BOOT. The board should appear as RPI-RP2. Copy the included PowerMic_Separate_Interfaces.uf2 onto RPI-RP2. The board restarts.</li>
+<li>Reconnect the keypad and this configurator. In Feather settings, enable keyboard output if needed. The board restarts again. Reconnect and confirm “PowerMic + separate keyboard interfaces” is displayed.</li>
+<li>Choose Run saved mappings. Test regular keys in Notepad, then native Dictate on/off repeatedly in PowerScribe. The report monitor should show ID 0 for PowerMic, including while keyboard output is enabled.</li>
+</ol>
+<p>V5 assignments are imported if present. Changes saved only in v6 may need reassigning. Multi-step website/login macros are not included in this v5-based release. Their saved files stay on the board.</p>
+<p class="warning">CIRCUITPY is visible again, normally read-only to Windows. Anyone with access to the connected PC may be able to read saved plaintext passwords. Backups may contain them too. Back up before flashing. If the filesystem is empty after the runtime update, restore your backup and then recopy the five v7 Python files.</p>
+<p>The custom runtime is built from pinned upstream source. Automated tests verify descriptors and USB report routing. Operation on a physical Feather and PowerScribe still needs your validation. To roll back, reinstall official CircuitPython 11 for this exact board and restore your prior Python files and profiles. The README in the ZIP includes details.</p>
+</details>
+<details id="usb-compat-test"><summary>Investigating Dictate after v6</summary>
 <p>V6 hides CIRCUITPY, which changes the composite USB configuration from v5. The PowerMic report bytes are unchanged. This USB layout change is a compatibility suspect, and the cause of the reported Dictate problem remains unconfirmed.</p>
 <a class="download" href="PowerMic_USB_Compatibility_Test.zip" download>Download reversible USB compatibility test (.zip)</a>
 <p>This test replaces only boot.py with the exact v5 file. V6 macros, key assignments and libraries stay intact. The ZIP includes the original v6 boot.py to reverse the test and step-by-step instructions. Keep PowerScribe settings and button assignments unchanged while comparing.</p>
 <p class="warning">The test makes CIRCUITPY visible to Windows again, normally read-only. Files on the board, including saved plaintext passwords, can be read from the connected PC. Read-only access does not protect their confidentiality.</p>
 <p>This is a diagnostic build, not a verified fix. A recurring need to turn the microphone on separately after each Dictate press still needs hardware and PowerScribe testing.</p>
 </details>
-<details id="macro-upgrade" open><summary>Multi-step macros update (v6)</summary>
+<details id="macro-upgrade"><summary>Multi-step macros update (v6)</summary>
 <p>This update adds on-board website and text macros. PowerMic, keyboard, shortcuts and the visual key map remain available. Your existing USB identity and HID descriptors are retained.</p>
 <a class="download" href="PowerMic_Macro_Update.zip" download>Download v6 firmware (.zip)</a>
 <ol><li>On your home PC, back up CIRCUITPY and unplug the keypad from the Feather.</li><li>Connect the configurator, open Feather settings, then choose Update / restore mode.</li><li>Extract the ZIP. Copy all six Python files inside CIRCUITPY to the root of your actual CIRCUITPY drive. Replace existing files, keeping libraries and profile files.</li><li>Reset the Feather, reconnect the keypad and this page, and enable keyboard output if needed.</li><li>Enter Learn mode. Open Website &amp; text macros, create a macro and save it. Select a pictured key and assign the saved macro as its output. Save to Feather, then Run saved mappings.</li></ol>
@@ -417,7 +432,7 @@ function macroControls(){
   $("run").disabled=!useful()||!board?.learn||saving||dirty||macroDirty||macroBusy;
   $("restore").disabled=!board||saving||dirty||macroDirty||macroBusy;
   $("keyboard-mode").disabled=!board?.keyboard_supported||saving||dirty||macroDirty||macroBusy;
-  $("macro-note").textContent=!board?"Connect the Feather to manage saved macros.":!supported?"Install the v6 update below to use multi-step macros.":!board.keyboard_enabled?"Enable keyboard output in Feather settings before running macros.":!board.learn?"Enter Learn mode to create or change macros.":"Learn mode pauses output. Save a macro, assign it to a key, then save the key mapping and Run.";
+  $("macro-note").textContent=!board?"Connect the Feather to manage saved macros.":!supported?(board.version==="pm-preview-7"?"This v5-based release supports native keys and shortcuts. Multi-step website/login macros are unavailable.":"Install the v6 update below to use multi-step macros."):!board.keyboard_enabled?"Enable keyboard output in Feather settings before running macros.":!board.learn?"Enter Learn mode to create or change macros.":"Learn mode pauses output. Save a macro, assign it to a key, then save the key mapping and Run.";
   $("macro-new").disabled=!edit;
   $("macro-starter").disabled=!edit;
   $("macro-pick").disabled=!supported||macroBusy;
@@ -906,8 +921,8 @@ function render(){
   const keyboardSupported=!!board?.keyboard_supported,keyboardEnabled=!!board?.keyboard_enabled;
   $("keyboard-mode").disabled=!online||!keyboardSupported||saving||dirty||macroDirty||macroBusy;
   $("keyboard-mode").textContent=keyboardEnabled?"Disable keyboard output":"Enable keyboard output";
-  $("keyboard-status").textContent=!online?"Keyboard output":keyboardSupported?(keyboardEnabled?"Combined PowerMic + keyboard mode":"Original PowerMic-only mode"):"Firmware update required";
-  $("keyboard-note").textContent=!online?"Connect the Feather to check its USB mode.":!board.native_passthrough?"Install the current firmware for native passthrough.":keyboardEnabled?(board.keyboard_combos?"Native passthrough, numpad keys and shortcuts are enabled.":"Native passthrough is enabled. Install v5 for shortcuts and numpad keys."):"Enable this mode to pass through native keys. The Feather will restart.";
+  $("keyboard-status").textContent=!online?"Keyboard output":keyboardSupported?(keyboardEnabled?(board?.separate_hid?"PowerMic + separate keyboard interfaces":"Combined PowerMic + keyboard mode"):"Original PowerMic-only mode"):"Firmware update required";
+  $("keyboard-note").textContent=online&&board.version==="pm-preview-7"&&!keyboardSupported?"Install the custom separate-interface UF2 to enable keyboard output.":!online?"Connect the Feather to check its USB mode.":!board.native_passthrough?"Install the current firmware for native passthrough.":keyboardEnabled?(board.keyboard_combos?"Native passthrough, numpad keys and shortcuts are enabled.":"Native passthrough is enabled. Install v5 for shortcuts and numpad keys."):"Enable this mode to pass through native keys. The Feather will restart.";
   $("learn").hidden=!!board?.learn;$("learn").disabled=!usable||saving;
   $("run").hidden=!board?.learn;$("run").disabled=!usable||!board.learn||saving||dirty||macroDirty||macroBusy;
   $("save").disabled=!editable||!dirty;
@@ -923,7 +938,7 @@ function render(){
 }
 let learnStart=0,draft=null;
 function refreshLearn(){
-  if(port&&writer&&canEdit()&&["pm-preview-5","pm-preview-6"].includes(board?.version)&&Date.now()-learnStart>30000){
+  if(port&&writer&&canEdit()&&["pm-preview-5","pm-preview-6","pm-preview-7"].includes(board?.version)&&Date.now()-learnStart>30000){
     learnStart=Date.now();doSend({cmd:"learn",on:true});
   }
 }
@@ -1014,7 +1029,7 @@ $("restore").onclick=()=>{if(confirm("Restart with CIRCUITPY writable? Copy your
 $("keyboard-mode").onclick=()=>{
   if(!board?.keyboard_supported||dirty)return;
   const enable=!board.keyboard_enabled;
-  const message=enable?"Enable combined PowerMic + keyboard mode? The Feather will restart with a changed HID descriptor. Test at home before using PowerScribe.":"Disable keyboard output and return to the original PowerMic-only descriptor? The Feather will restart; keyboard assignments remain saved but inactive.";
+  const message=board?.separate_hid?(enable?"Enable the separate keyboard interface? The Feather restarts. PowerMic keeps its original report format.":"Disable the keyboard interface? The Feather restarts in PowerMic-only mode."):enable?"Enable combined PowerMic + keyboard mode? The Feather will restart with a changed HID descriptor. Test at home before using PowerScribe.":"Disable keyboard output and return to the original PowerMic-only descriptor? The Feather will restart; keyboard assignments remain saved but inactive.";
   if(confirm(message))doSend({cmd:"keyboard-mode",on:enable});
 };
 $("learn").onclick=()=>{status("");cancelCapture();doSend({cmd:"learn",on:true})};
