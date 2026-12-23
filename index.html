@@ -182,6 +182,14 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 @media(max-width:850px){.workbench{grid-template-columns:1fr}.top{flex-wrap:wrap}.toolbar{gap:12px}.visual-head{justify-content:space-between}#editor{gap:15px}#editor p{font-size:15px}#live-note{margin-left:0}.stage{padding:24px 4% 28px}.brand{font-size:19px}.toolbar .tools{gap:7px}.detail{padding:0 14px 16px}.shell{max-width:680px}}
 @media(max-width:590px){.shell{width:94%}.top{gap:10px}.brand{font-size:18px;gap:7px}.wave{transform:scale(.88)}.top .tools{display:contents}.top #info{order:3;max-width:100%;width:100%;margin:0;font-size:13px}.top button{font-size:13px;padding:9px 10px}.top #disconnect{margin-left:auto}.toolbar{gap:10px}h1{font-size:23px}.toolbar .line{width:100%;justify-content:flex-start;gap:10px}.toolbar .tools{width:100%;display:grid;grid-template-columns:1fr 1fr}.toolbar button{font-size:14px;padding:11px 6px}main{padding-top:16px}.visual-head{gap:8px;padding:12px}.tabset{width:100%}.tabset button{flex:1;padding:8px 4px;font-size:13px}.legends{font-size:12px;gap:8px 12px}.legends i{margin-right:4px}.stage{padding:20px 3% 24px}.red .cap .sub{display:none}.red .cap{font-size:3cqw}.red .cap.small{font-size:2.3cqw}.doio .cap .sub{font-size:2.2cqw}.block>summary{padding:16px}.statusline{flex-wrap:wrap}.row-id,td select,td:last-child button{font-size:12px}.row-id{width:30%}th:last-child{width:62px}td,th{padding:9px 2px}td:last-child button,td select{padding:8px 4px}#last-input{padding:13px 15px;gap:7px}#last-input #live-note{width:100%}.symbol.plug{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+#macros .macro-step{padding:14px;border:1px solid var(--line);border-radius:10px;margin-top:12px;background:#151d27}
+#macros select,#macros input:not([type=checkbox]){width:100%;font:inherit;color:var(--ink);background:var(--ctrl);border:1px solid #536276;border-radius:7px;padding:9px;margin-top:7px}
+#macros label{display:block;color:var(--muted);margin-top:10px;font-size:14px}
+#macros .modifiers label{display:flex;align-items:center;margin-top:0}
+#macros .tools{margin-top:12px}#macros .macro-step .tools{margin-top:0;gap:5px}#macros .macro-step button{padding:5px 10px;font-size:13px}
+#macro-edit>label{display:block;margin-top:14px}#macro-unsaved{color:var(--warn)}
+#macros .warning{border-left:3px solid var(--warn);padding-left:12px}
 </style></head>
 <body>
 <header><div class="shell top">
@@ -223,10 +231,32 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 <div id="empty" class="empty"></div>
 <table id="table" hidden><thead><tr><th>Physical input</th><th>Output action</th><th></th></tr></thead><tbody id="rows"></tbody></table>
 </div></details>
+
+<details class="block" id="macros"><summary>Website &amp; text macros</summary><div class="detail">
+<p id="macro-note"></p>
+<p class="warning">Credentials saved here are readable text on your Feather. Keep the board with you. Macros type into the active window and cannot detect page readiness, login success, or MFA. Use US keyboard layout on Windows.</p>
+<p>Add website, text, password, key and wait steps. 1000 milliseconds = 1 second. Each website step opens Edge through Windows + R, which must be available on this PC. Adjust delays and test with dummy text in a non-sensitive window first.</p>
+<div class="tools"><button id="macro-edit-learn" hidden>Enter Learn mode</button><button id="macro-new" disabled>New macro</button><button id="macro-starter" disabled>Start with QGenda + e-Anatomy</button><button id="macro-stop" disabled>Stop macro</button><span id="macro-running" hidden>Macro running · Escape on the attached keypad stops it</span></div>
+<label for="macro-pick">Saved macros</label><select id="macro-pick" disabled></select>
+<div id="macro-edit" hidden>
+<label for="macro-name">Macro name</label><input id="macro-name" maxlength="48" autocomplete="off">
+<div id="macro-steps"></div>
+<div class="tools"><button id="macro-add" disabled>Add step</button><button id="macro-save" class="primary" disabled>Save macro to Feather</button><button id="macro-delete" disabled>Delete macro</button><span id="macro-unsaved"></span></div>
+<p>Password fields are never read back from the board. When editing a saved password step, leave its field empty to keep the stored value. Replace it by typing a new value. Macro drafts stay in this tab’s memory and clear on disconnect. Saving a macro and saving key assignments are separate actions.</p>
+</div>
+<p>Macros start only on a physical key press in Run mode. Holding the key does not repeat a macro. Another macro press while one is running is ignored. Other keypad typing is suppressed during a macro. Assign “Stop macro” to a spare key for a dedicated cancel button.</p>
+</div></details>
 <details class="block" id="settings"><summary><span class="symbol keys" aria-hidden="true"></span>Feather settings &amp; firmware</summary>
 <div class="detail">
 <div class="settings-line"><div><div id="keyboard-status"></div><p id="keyboard-note"></p></div><button id="keyboard-mode" disabled>Enable keyboard output</button></div>
 <div class="settings-line"><p>Make the CIRCUITPY drive writable for updates or recovery.</p><button id="restore" disabled>Update / restore mode</button></div>
+
+<details id="macro-upgrade" open><summary>Multi-step macros update (v6)</summary>
+<p>This update adds on-board website and text macros. PowerMic, keyboard, shortcuts and the visual key map remain available. Your existing USB identity and HID descriptors are retained.</p>
+<a class="download" href="PowerMic_Macro_Update.zip" download>Download v6 firmware (.zip)</a>
+<ol><li>On your home PC, back up CIRCUITPY and unplug the keypad from the Feather.</li><li>Connect the configurator, open Feather settings, then choose Update / restore mode.</li><li>Extract the ZIP. Copy all six Python files inside CIRCUITPY to the root of your actual CIRCUITPY drive. Replace existing files, keeping libraries and profile files.</li><li>Reset the Feather, reconnect the keypad and this page, and enable keyboard output if needed.</li><li>Enter Learn mode. Open Website &amp; text macros, create a macro and save it. Select a pictured key and assign the saved macro as its output. Save to Feather, then Run saved mappings.</li></ol>
+<p>V6 hides CIRCUITPY during normal operation. Use Update / restore mode to access it. Hiding the drive does not encrypt its files. Saved macro passwords remain accessible in recovery mode. Backups of the drive may also contain credentials. To roll back, restore your backed-up Python files. V5 ignores the new macro library and uses its existing profiles.</p>
+</details>
 <details id="keyboard-upgrade"><summary>Keyboard shortcuts + low-latency update (v5)</summary>
 <p>V5 adds keyboard combinations, separate numpad keys, and learning of modifier-and-key reports. Native passthrough and PowerMic actions remain. HID descriptors are unchanged from v4.</p>
 <a class="download" href="PowerMic_Shortcut_Update.zip" download>Download v5 firmware (.zip)</a>
@@ -298,6 +328,7 @@ function keyboardAction(action){
   return m?[Number(m[1]),Number(m[2])]:null;
 }
 function explicitLabel(action){
+  if(isMacro(action))return "Macro: "+macroTitle(action);
   const chord=keyboardAction(action);
   if(chord&&chord[0])return "Shortcut: "+chordName(...chord);
   return names.get(String(action));
@@ -351,6 +382,158 @@ function highlight(key){
 }
 function status(text,error=false){$("message").textContent=text;$("message").className=error?"error":""}
 function log(line){$("log").textContent=($("log").textContent+line+"\n").slice(-12000)}
+// Macro drafts live only in page memory. Credentials are never put in browser storage.
+let macroDraft=null,macroIdent=null,macroRevision=0,macroDirty=false,macroBusy=false,macroDevice=null;
+const isMacro=v=>typeof v==="string"&&/^macro:(?:m[1-8]|stop)$/.test(v);
+const macroTitle=v=>v==="macro:stop"?"Stop macro":board?.macros?.find(x=>"macro:"+x.id===v)?.name||"Saved macro";
+function macroChanged(){macroDirty=true;refreshLearn();macroControls()}
+function macroClear(){macroDraft=null;macroIdent=null;macroDirty=false;macroBusy=false;macroDevice=board?.device||null;renderMacros()}
+function macroCanEdit(){return canEdit()&&!!board?.macro_supported&&!macroBusy}
+function macroControls(){
+  const supported=!!board?.macro_supported,edit=macroCanEdit();
+  $("run").disabled=!useful()||!board?.learn||saving||dirty||macroDirty||macroBusy;
+  $("restore").disabled=!board||saving||dirty||macroDirty||macroBusy;
+  $("keyboard-mode").disabled=!board?.keyboard_supported||saving||dirty||macroDirty||macroBusy;
+  $("macro-note").textContent=!board?"Connect the Feather to manage saved macros.":!supported?"Install the v6 update below to use multi-step macros.":!board.keyboard_enabled?"Enable keyboard output in Feather settings before running macros.":!board.learn?"Enter Learn mode to create or change macros.":"Learn mode pauses output. Save a macro, assign it to a key, then save the key mapping and Run.";
+  $("macro-new").disabled=!edit;
+  $("macro-starter").disabled=!edit;
+  $("macro-pick").disabled=!supported||macroBusy;
+  $("macro-edit-learn").hidden=!supported||!!board.learn;
+  $("macro-save").disabled=!edit||!macroDirty||!macroDraft;
+  $("macro-delete").disabled=!edit||macroDirty||!board?.macros?.some(x=>x.id===macroIdent);
+  $("macro-add").disabled=!edit||!macroDraft||macroDraft.steps.length>=32;
+  $("macro-name").disabled=!edit;
+  $("macro-unsaved").textContent=macroBusy?"Saving…":macroDirty?"Unsaved macro":"";
+  $("macro-running").hidden=!board?.macro_running;
+  $("macro-stop").disabled=!supported;
+}
+function renderMacros(){
+  const pick=$("macro-pick");pick.replaceChildren();
+  pick.add(new Option("Choose a saved macro…",""));
+  for(const item of board?.macros||[])pick.add(new Option(item.name+" · "+item.count+" steps",item.id));
+  pick.value=macroIdent||"";
+  $("macro-edit").hidden=!macroDraft;
+  $("macro-name").value=macroDraft?.name||"";
+  macroControls();renderSteps();
+}
+function macroButton(text,label,click,disabled=false){
+  const b=document.createElement("button");b.type="button";b.textContent=text;b.setAttribute("aria-label",label);b.disabled=disabled;b.onclick=click;return b;
+}
+function renderSteps(){
+  const area=$("macro-steps");area.replaceChildren();
+  if(!macroDraft)return;
+  const edit=macroCanEdit();
+  for(const [i,step] of macroDraft.steps.entries()){
+    const row=document.createElement("div");row.className="macro-step";
+    const head=document.createElement("div");head.className="line";
+    const label=document.createElement("strong");label.textContent="Step "+(i+1);
+    const tools=document.createElement("div");tools.className="tools";
+    tools.append(
+      macroButton("↑","Move step "+(i+1)+" up",()=>{[macroDraft.steps[i-1],macroDraft.steps[i]]=[step,macroDraft.steps[i-1]];macroChanged();renderSteps()},!edit||i===0),
+      macroButton("↓","Move step "+(i+1)+" down",()=>{[macroDraft.steps[i+1],macroDraft.steps[i]]=[step,macroDraft.steps[i+1]];macroChanged();renderSteps()},!edit||i===macroDraft.steps.length-1),
+      macroButton("Remove","Remove step "+(i+1),()=>{macroDraft.steps.splice(i,1);macroChanged();renderSteps()},!edit));
+    head.append(label,tools);
+    const type=document.createElement("select");type.setAttribute("aria-label","Step "+(i+1)+" type");
+    for(const [v,n] of [["url","Open website in Edge"],["text","Type text / username"],["password","Type password"],["key","Press key / shortcut"],["wait","Wait"]])type.add(new Option(n,v));
+    type.value=step.type;type.disabled=!edit;
+    type.onchange=()=>{
+      macroDraft.steps[i]=type.value==="url"?{type:"url",value:"https://",ms:3000}:type.value==="wait"?{type:"wait",ms:1000}:type.value==="key"?{type:"key",usage:43,mods:0}:{type:type.value,value:""};
+      macroChanged();renderSteps();
+    };
+    row.append(head,type);
+    const addField=(name,value,inputType,change,max)=>{
+      const lab=document.createElement("label");lab.textContent=name;
+      const inp=document.createElement("input");inp.type=inputType;inp.value=value;
+      inp.autocomplete=inputType==="password"?"new-password":"off";inp.spellcheck=false;inp.disabled=!edit;
+      inp.maxLength=max||512;inp.setAttribute("aria-label",name+" for step "+(i+1));
+      if(inputType==="number"){inp.min="0";inp.max="60000";inp.step="100"}
+      inp.oninput=()=>{change(inp.value);macroChanged()};
+      lab.append(inp);row.append(lab);return inp;
+    };
+    if(step.type==="url")addField("Website URL",step.value||"","url",v=>step.value=v,512);
+    if(step.type==="text"||step.type==="password"){
+      const inp=addField(step.type==="password"?"Password":"Text",step.value||"",step.type==="password"?"password":"text",v=>{
+        if(step.type==="password"&&Object.hasOwn(step,"keep")&&!v){delete step.value}
+        else step.value=v;
+      },256);
+      if(Object.hasOwn(step,"keep"))inp.placeholder="Saved on Feather · leave empty to keep";
+    }
+    if(step.type==="url"||step.type==="wait")addField(step.type==="url"?"Wait after opening (milliseconds)":"Wait (milliseconds)",step.ms??1000,"number",v=>step.ms=Number(v));
+    if(step.type==="key"){
+      const sel=document.createElement("select");sel.setAttribute("aria-label","Key for step "+(i+1));
+      for(const [label,keys] of keyGroups){
+        const group=document.createElement("optgroup");group.label=label;
+        for(const [value,name] of keys)group.append(new Option(name,String(value)));
+        sel.append(group);
+      }
+      sel.value=String(step.usage);sel.disabled=!edit;sel.onchange=()=>{step.usage=Number(sel.value);macroChanged()};
+      const mods=document.createElement("div");mods.className="modifiers";
+      for(let m=0;m<4;m++){
+        const lab=document.createElement("label"),cb=document.createElement("input"),txt=document.createElement("span");
+        cb.type="checkbox";cb.checked=!!(step.mods&(1<<m));cb.disabled=!edit;txt.textContent=modifierNames[m];
+        cb.setAttribute("aria-label",modifierNames[m]+" for step "+(i+1));cb.onchange=()=>{step.mods=cb.checked?step.mods|(1<<m):step.mods&~(1<<m);macroChanged()};
+        lab.append(cb,txt);mods.append(lab);
+      }
+      row.append(sel,mods);
+    }
+    area.append(row);
+  }
+}
+function newMacro(starter=false){
+  if(!macroCanEdit()||(macroDirty&&!confirm("Discard the unsaved macro?")))return;
+  const id=Array.from({length:8},(_,i)=>"m"+(i+1)).find(id=>!board.macros?.some(m=>m.id===id));
+  if(!id){status("All eight macro slots are used. Remove a macro to add another.",true);return}
+  macroIdent=id;macroRevision=board.macro_revision;macroDirty=true;
+  macroDraft=starter?{name:"Work websites",steps:[
+    {type:"url",value:"https://app.qgenda.com/",ms:5000},
+    {type:"url",value:"https://www.imaios.com/en/e-anatomy",ms:5000}
+  ]}:{name:"New macro",steps:[{type:"wait",ms:1000}]};
+  renderMacros();
+}
+$("macro-new").onclick=()=>newMacro();
+$("macro-starter").onclick=()=>newMacro(true);
+$("macro-name").oninput=()=>{macroDraft.name=$("macro-name").value;macroChanged()};
+$("macro-add").onclick=()=>{if(macroCanEdit()&&macroDraft.steps.length<32){macroDraft.steps.push({type:"wait",ms:1000});macroChanged();renderSteps()}};
+$("macro-pick").onchange=()=>{
+  if(macroDirty&&!confirm("Discard the unsaved macro?")){$("macro-pick").value=macroIdent||"";return}
+  const id=$("macro-pick").value;
+  macroDraft=null;macroDirty=false;macroIdent=id;
+  if(id){macroBusy=true;doSend({cmd:"macro-get",id})}
+  renderMacros();
+};
+$("macro-save").onclick=()=>{
+  if(!macroCanEdit()||!macroDirty||!macroDraft)return;
+  if(!macroDraft.name.trim()||!macroDraft.steps.length){status("Give the macro a name and at least one step.",true);return}
+  const steps=macroDraft.steps.map(s=>{
+    if(s.type==="password"&&s.value){return {type:"password",value:s.value}}
+    return {...s};
+  });
+  // Retained password references are bound to this exact on-board revision.
+  const msg={cmd:"macro-save",id:macroIdent,revision:macroRevision,definition:{name:macroDraft.name,steps}};
+  if(new TextEncoder().encode(JSON.stringify(msg)).length>11000){status("This macro is too large.",true);return}
+  macroBusy=true;macroControls();doSend(msg);
+};
+$("macro-delete").onclick=()=>{
+  if(!macroCanEdit()||macroDirty||!confirm("Delete this macro from the Feather? Reset any keys assigned to it first."))return;
+  macroBusy=true;macroControls();doSend({cmd:"macro-delete",id:macroIdent,revision:board.macro_revision});
+};
+$("macro-stop").onclick=()=>doSend({cmd:"macro-stop"});
+$("macro-edit-learn").onclick=()=>doSend({cmd:"learn",on:true});
+function onMacroMessage(msg){
+  if(msg.type==="macro-detail"){
+    if(msg.id!==macroIdent)return true;
+    macroDraft=msg.definition;macroRevision=msg.revision;macroDirty=false;macroBusy=false;renderMacros();return true;
+  }
+  if(msg.type==="macro-status"){
+    if(board)board.macro_running=!!msg.running;macroControls();return true;
+  }
+  if(msg.type==="ack"&&["macro-save","macro-delete"].includes(msg.cmd)){
+    macroDraft=null;macroIdent=null;macroBusy=false;macroDirty=false;renderMacros();
+    status("Macro saved on the Feather. Assign it as a key’s output, save the key mapping, then Run.");return true;
+  }
+  return false;
+}
+
 const slot=(id,label,x,y,w,h,style="",hint="")=>({id,label,x,y,w,h,style,hint});
 const doioKeys=Array.from({length:16},(_,i)=>slot("p"+(i+1),String(i+1).padStart(2,"0"),46+83.2*(i%4),39+79.7*Math.floor(i/4),79,74));
 const redKeys=[];
@@ -465,11 +648,13 @@ function chooseSlot(id){
   if(!board)lightCap(id,null);
 }
 function visualKind(action){
+  if(isMacro(action))return "shortcut";
   if(typeof action==="number")return "pm";
   if(keyboardAction(action))return keyboardAction(action)[0]?"shortcut":"kbd";
   return "native";
 }
 function compactAction(action){
+  if(isMacro(action))return action==="macro:stop"?"Stop":"Macro";
   if(typeof action==="number")return shortActions[action]||"";
   const a=keyboardAction(action);
   if(!a)return "";
@@ -633,6 +818,12 @@ function addEditor(parent,key,action,editable,choose,main=false,previewMode=fals
       select.append(group);
     }
   }
+  if(board?.macro_supported){
+    const group=document.createElement("optgroup");group.label="Saved macros";group.disabled=!keyboardEnabled;
+    for(const m of board.macros||[])addOption(group,"macro:"+m.id,"Macro: "+m.name);
+    addOption(group,"macro:stop","Stop macro");
+    select.append(group);
+  }
   const keyboard=keyboardAction(action);
   if(combos){
     const group=document.createElement("optgroup");group.label="Keyboard shortcuts";group.disabled=!keyboardEnabled;
@@ -642,7 +833,7 @@ function addEditor(parent,key,action,editable,choose,main=false,previewMode=fals
     select.append(group);
   }
   select.value=String(action||0);select.disabled=!editable;
-  select.onchange=()=>choose(keyboardAction(select.value)?select.value:Number(select.value));
+  select.onchange=()=>choose((keyboardAction(select.value)||isMacro(select.value))?select.value:Number(select.value));
   parent.append(select);
   if(combos&&keyboard){
     const mods=document.createElement("div");mods.className="modifiers";
@@ -688,14 +879,14 @@ function render(){
   const online=!!board,usable=useful(),editable=canEdit();
   $("connect").hidden=!!port;$("connect").disabled=!!port;
   $("disconnect").hidden=!port;$("disconnect").disabled=!port||closing||saving;
-  $("restore").disabled=!online||saving||dirty;
+  $("restore").disabled=!online||saving||dirty||macroDirty||macroBusy;
   const keyboardSupported=!!board?.keyboard_supported,keyboardEnabled=!!board?.keyboard_enabled;
-  $("keyboard-mode").disabled=!online||!keyboardSupported||saving||dirty;
+  $("keyboard-mode").disabled=!online||!keyboardSupported||saving||dirty||macroDirty||macroBusy;
   $("keyboard-mode").textContent=keyboardEnabled?"Disable keyboard output":"Enable keyboard output";
   $("keyboard-status").textContent=!online?"Keyboard output":keyboardSupported?(keyboardEnabled?"Combined PowerMic + keyboard mode":"Original PowerMic-only mode"):"Firmware update required";
   $("keyboard-note").textContent=!online?"Connect the Feather to check its USB mode.":!board.native_passthrough?"Install the current firmware for native passthrough.":keyboardEnabled?(board.keyboard_combos?"Native passthrough, numpad keys and shortcuts are enabled.":"Native passthrough is enabled. Install v5 for shortcuts and numpad keys."):"Enable this mode to pass through native keys. The Feather will restart.";
   $("learn").hidden=!!board?.learn;$("learn").disabled=!usable||saving;
-  $("run").hidden=!board?.learn;$("run").disabled=!usable||!board.learn||saving||dirty;
+  $("run").hidden=!board?.learn;$("run").disabled=!usable||!board.learn||saving||dirty||macroDirty||macroBusy;
   $("save").disabled=!editable||!dirty;
   $("dirty").hidden=!dirty;$("dirty").textContent=saving?"Saving…":"Unsaved changes";
   $("info").textContent=!online?(port?"Waiting for Feather…":"Disconnected"):usable?(board.name||"USB input")+" · "+board.device:"Feather connected · No keypad";
@@ -705,22 +896,23 @@ function render(){
   $("live-note").textContent=!online?"":board.live_input?"Live highlighting on":"Highlighting in Learn mode only";
   $("connection-note").textContent=storageFailed?"Browser storage unavailable. Position links only last for this session.":"Position links stay in this browser. Saved output assignments travel with the Feather.";
   if(lastKey)$("last-action").textContent="→ "+actionLabel(lastKey);
-  paintDevice();renderEditor();renderList();
+  paintDevice();renderEditor();renderList();macroControls();
 }
 let learnStart=0,draft=null;
 function refreshLearn(){
-  if(port&&writer&&canEdit()&&board?.version==="pm-preview-5"&&Date.now()-learnStart>30000){
+  if(port&&writer&&canEdit()&&["pm-preview-5","pm-preview-6"].includes(board?.version)&&Date.now()-learnStart>30000){
     learnStart=Date.now();doSend({cmd:"learn",on:true});
   }
 }
 function onMessage(msg){
+  if(onMacroMessage(msg))return;
   if(msg.type==="pm-info"){
     const changed=!board||board.device!==msg.device;
     const priorLearn=!!board?.learn;
     const wasRequested=bindAfterLearn;
     board=msg;
     if(changed){
-      cancelCapture();draft=null;observed.clear();saving=false;dirty=false;status("");
+      cancelCapture();macroClear();draft=null;observed.clear();saving=false;dirty=false;status("");
       const pref=useful()?readLocal(prefId()):null;
       const type=/redragon|diti|k585/i.test(msg.name||"")?"red":/doio|megalodon|kb.?16/i.test(msg.name||"")||msg.device==="d010:1601"?"doio":layout;
       chooseLayout(pref==="doio"||pref==="red"?pref:type,true);
@@ -737,7 +929,7 @@ function onMessage(msg){
       if(dirty)status("Learn mode ended. The Feather is running its saved settings. Resume Learn mode to save your pending changes.",true);
       else if(priorLearn)status("Running saved mappings.");
     }
-    render();
+    render();renderMacros();
   }else if(msg.type==="input"&&useful()&&validInput(msg.key)){
     const key=msg.key;
     if(!observed.has(key)){observed.add(key);if(!Object.hasOwn(mapping,key))renderList()}
@@ -754,7 +946,7 @@ function onMessage(msg){
     saving=false;dirty=false;board.mapping={...mapping};
     status("Saved to the Feather. Select Run saved mappings to resume output.");render();
   }else if(msg.type==="error"){
-    cancelCapture();saving=false;status(msg.message,true);render();log(msg.message);
+    cancelCapture();macroBusy=false;saving=false;status(msg.message,true);render();renderSteps();log(msg.message);
   }else if(msg.type==="debug"){log(msg.message)}
 }
 
@@ -766,7 +958,7 @@ async function readLoop(){
       pending+=decoder.decode(value,{stream:true});
       let i;
       while((i=pending.indexOf("\n"))!==-1){const line=pending.slice(0,i);pending=pending.slice(i+1);try{onMessage(JSON.parse(line))}catch{log(line)}}
-      if(pending.length>16000)pending="";
+      if(pending.length>24000)pending="";
     }
   }catch(e){if(!closing)status("Serial read ended: "+e.message,true)}
   finally{if(reader){reader.releaseLock();reader=null}}
@@ -784,15 +976,15 @@ async function connect(){
 }
 async function disconnect(confirmDirty=true){
   if(closing)return;
-  if(confirmDirty&&dirty&&!confirm("Discard unsaved mapping changes?"))return;
+  if(confirmDirty&&(dirty||macroDirty)&&!confirm("Discard unsaved mapping changes?"))return;
   closing=true;
   try{if(reader){await reader.cancel();if(reading)await reading}}catch{}
   try{if(writer)writer.releaseLock()}catch{}
   writer=null;reader=null;reading=null;
   try{if(port)await port.close()}catch{}
-  port=null;board=null;dirty=false;saving=false;mapping={};observed.clear();closing=false;cancelCapture();draft=null;links={};clearHighlights();render();
+  port=null;board=null;dirty=false;saving=false;mapping={};observed.clear();closing=false;cancelCapture();macroClear();draft=null;links={};clearHighlights();render();
 }
-function doSend(msg){return send(msg).catch(e=>{cancelCapture();saving=false;status(e.message,true);render()})}
+function doSend(msg){return send(msg).catch(e=>{cancelCapture();macroBusy=false;saving=false;status(e.message,true);render();renderSteps()})}
 $("connect").onclick=connect;
 $("disconnect").onclick=()=>disconnect();
 $("restore").onclick=()=>{if(confirm("Restart with CIRCUITPY writable? Copy your update or original backup files before the next reset."))doSend({cmd:"restore"})};
@@ -806,7 +998,7 @@ $("learn").onclick=()=>{status("");cancelCapture();doSend({cmd:"learn",on:true})
 $("run").onclick=()=>{cancelCapture();doSend({cmd:"learn",on:false})};
 $("save").onclick=()=>{if(!canEdit()||!dirty)return;cancelCapture();saving=true;render();const cleaned=Object.fromEntries(Object.entries(mapping).filter(([,v])=>v));doSend({cmd:"save",device:board.device,mapping:cleaned})};
 if("serial" in navigator)navigator.serial.addEventListener("disconnect",e=>{if(e.target===port)disconnect(false)});
-document.addEventListener("click",e=>{if(e.target.closest("#editor,#all,.cap"))refreshLearn()});
-window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-drawDevice();render();
+document.addEventListener("click",e=>{if(e.target.closest("#editor,#all,.cap,#macros"))refreshLearn()});
+window.addEventListener("beforeunload",e=>{if(dirty||macroDirty){e.preventDefault();e.returnValue=""}});
+drawDevice();render();renderMacros();
 </script></body></html>
