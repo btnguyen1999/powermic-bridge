@@ -21,21 +21,21 @@ details ol { padding-left: 24px; }
 @media(prefers-reduced-motion:reduce){tr[data-key],#last-input{transition:none}}
 </style></head><body><main>
 <header><div><h1>PowerMic Bridge</h1><p>PowerMic II · USB Host remapper</p></div><div class="bar"><button id="connect" class="primary">Connect Feather</button><button id="disconnect" disabled>Disconnect</button></div></header>
-<section><h2>Connected input</h2><div id="info">Not connected</div><p id="mode">Offline</p><div class="bar"><button id="learn" disabled>Learn buttons</button><button id="run" disabled>Run saved mappings</button><button id="save" class="primary" disabled>Save to Feather</button></div><p id="message" role="status"></p><p>Learn mode pauses all output. Press the physical buttons you want to assign, save, then select Run.</p><div class="bar"><button id="keyboard-mode" disabled>Enable keyboard output</button><span id="keyboard-status" class="status"></span></div><p id="keyboard-note">Standard keyboard assignments require the optional combined-mode firmware update below.</p></section>
+<section><h2>Connected input</h2><div id="info">Not connected</div><p id="mode">Offline</p><div class="bar"><button id="learn" disabled>Learn buttons</button><button id="run" disabled>Run saved mappings</button><button id="save" class="primary" disabled>Save to Feather</button></div><p id="message" role="status"></p><p>Learn mode pauses all output. Press the buttons you want to assign, choose a PowerMic override or keep Native, save any changes, then select Run.</p><div class="bar"><button id="keyboard-mode" disabled>Enable keyboard output</button><span id="keyboard-status" class="status"></span></div><p id="keyboard-note">Automatic native key passthrough requires the v4 firmware below and combined keyboard mode.</p></section>
 <section><h2>Button assignments</h2><div id="last-input" role="status" aria-live="polite"><span class="status">Last press</span><strong id="last-key">—</strong><span id="last-action"></span></div><p id="live-note" hidden></p><div id="empty" class="empty">Connect the Feather and a macro pad to get started.</div><table id="table" hidden><thead><tr><th>Physical input</th><th>Output action</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
 <section><h2>Available outputs</h2><p>Transcribe, Previous field, Dictate, Next field, Rewind, Fast forward, Stop / Play, Custom left, Enter / Select, Custom right. Labels describe the HID functions; PowerScribe settings control the actual behavior. Combined mode also supports letters, numbers, punctuation, function keys and common navigation keys.</p><div class="bar"><button id="restore" disabled>Update / restore mode</button></div><p>Update mode restarts the board with its drive writable.</p>
-<details id="keyboard-upgrade"><summary>Keyboard + PowerMic firmware update (v3)</summary>
-<p>Install v3 to add optional standard keyboard output. It starts in the original PowerMic-only mode. Enabling combined mode changes the USB HID descriptor; PowerScribe compatibility must be re-tested. Disable combined mode here to return to the original descriptor.</p>
-<a class="download" href="PowerMic_Keyboard_Update.zip" download>Download v3 keyboard update (.zip)</a>
+<details id="keyboard-upgrade"><summary>Native passthrough + PowerMic firmware update (v4)</summary>
+<p>Install v4 to keep unassigned keyboard inputs unchanged while overriding selected buttons with PowerMic actions. A previously enabled combined mode stays enabled; otherwise enable it after installation. Combined mode changes the original PowerMic-only HID descriptor, so PowerScribe compatibility must be re-tested.</p>
+<a class="download" href="PowerMic_Passthrough_Update.zip" download>Download v4 passthrough update (.zip)</a>
 <ol>
 <li>On your home PC, back up all files on CIRCUITPY. Unplug the DOIO from the Feather's USB-A port.</li>
-<li>Connect the Feather here, click Update / restore mode, then extract the v3 ZIP.</li>
+<li>Connect the Feather here, click Update / restore mode, then extract the v4 ZIP.</li>
 <li>Copy boot.py, code.py and pm_core.py from the ZIP's CIRCUITPY folder to the actual CIRCUITPY drive. Keep all existing mapping files, libraries and other files.</li>
-<li>Reset the Feather and reconnect the DOIO and this page. Confirm your PowerMic outputs still work in original mode.</li>
-<li>Click Enable keyboard output. The Feather reboots; reconnect here, then Learn buttons. Choose a Keyboard key for a physical button, Save to Feather and Run saved mappings.</li>
+<li>Reset the Feather and reconnect the DOIO and this page. Confirm the currently selected USB mode and existing outputs.</li>
+<li>If needed, click Enable keyboard output, reconnect after the reboot, and click Learn buttons. Assign selected inputs to PowerMic actions. Leave other inputs Native / no override. Save changes and click Run saved mappings.</li>
 <li>Test standard keys in Notepad at home. Verify the PowerMic reports and compatibility with your approved PowerScribe setup. To revert, disable keyboard output, or restore the three backed-up firmware files.</li>
 </ol>
-<p>v3 imports existing PowerMic mappings into a separate profile file; the original v1/v2 mapping file stays untouched. Normal keyboard keys follow your Windows keyboard layout. Keyboard output is limited to single keys (no text macros or shortcut combinations). No audio is added.</p></details>
+<p>v4 retains the v3 profile format and imports v1/v2 profiles if needed. Native keyboard usages, including modifiers, pass through unchanged unless explicitly overridden. Existing explicit keyboard remaps remain saved. Unassigned mouse and media inputs are not forwarded. No audio is added.</p></details>
 <details id="upgrade"><summary>Legacy firmware update for live button highlighting (v2)</summary>
 <p>Learn-mode highlights work with your existing firmware. To see physical button highlights while running your saved mappings, install the optional v2 update. Your mappings and USB HID identity stay unchanged.</p>
 <a class="download" href="PowerMic_Live_Highlight_Update.zip" download>Download firmware update (.zip)</a>
@@ -47,7 +47,7 @@ details ol { padding-left: 24px; }
 <li>Test all your existing mappings with your monitor before using the update on your approved workstation. If needed, restore the original two files from your backup via Update / restore mode or CircuitPython safe mode.</li>
 </ol>
 <p>V2 has desktop software tests but has not been tested on physical hardware. The previously verified version remains compatible with this page.</p></details><details><summary>Connection log</summary><pre id="log"></pre></details></section>
-<p>This prototype sends only configured HID button and keyboard events, not audio or automatic dictation presses. Use only on your personal test PC until approved and validated.</p>
+<p>This prototype sends only physical keyboard inputs and configured HID actions, not audio or automatic dictation presses. Use only on your personal test PC until approved and validated.</p>
 </main><script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -59,6 +59,32 @@ const functions=[...Array.from({length:12},(_,i)=>[58+i,"F"+(i+1)]),...Array.fro
 const keyGroups=[["Letters",letters],["Numbers",digits],["Common keys",commonKeys],["Function keys",functions]];
 const names=new Map([...actions.map(([v,n])=>[String(v),n]),...keyGroups.flatMap(([,keys])=>keys.map(([v,n])=>["kbd:"+v,"Keyboard: "+n]))]);
 let port=null, reader=null, writer=null, reading=null, board=null, mapping={}, dirty=false, saving=false, closing=false;
+const observed=new Set();
+const nativeModifiers=["Left Ctrl","Left Shift","Left Alt","Left Windows","Right Ctrl","Right Shift","Right Alt","Right Windows"];
+function inputUsage(key){
+  const match=/^(?:key|mkey):([0-9]+)$/.exec(key);
+  if(!match)return null;
+  const code=Number(match[1]);
+  return (code>=4&&code<=221)||(code>=224&&code<=231)?code:null;
+}
+function inputName(key){
+  const code=inputUsage(key);
+  if(code===null)return null;
+  if(code>=224)return nativeModifiers[code-224];
+  const name=names.get("kbd:"+code);
+  return name?name.slice("Keyboard: ".length):"USB key "+code;
+}
+function defaultAction(key){
+  const name=inputName(key);
+  if(board?.native_passthrough&&name!==null)
+    return board.keyboard_enabled?"Native: "+name:"Native: "+name+" (keyboard off)";
+  return "Unassigned (no output)";
+}
+function actionLabel(key){
+  const assigned=names.get(String(mapping[key]));
+  if(assigned)return assigned+(String(mapping[key]).startsWith("kbd:")&&!board?.keyboard_enabled?" (keyboard off)":"");
+  return defaultAction(key);
+}
 const flashUntil=new Map(), flashTimers=new Map(), FLASH_MS=650;
 let lastFlashTimer=null;
 function clearHighlights(){
@@ -76,8 +102,7 @@ function highlight(key){
     for(const row of $("rows").children)if(row.dataset.key===key)row.classList.remove("pressed");
   },FLASH_MS));
   $("last-key").textContent=key;
-  const assigned=names.get(String(mapping[key]));
-  $("last-action").textContent=assigned?"· "+assigned:"· Unassigned";
+  $("last-action").textContent="· "+actionLabel(key);
   $("last-input").classList.add("active");
   clearTimeout(lastFlashTimer);
   lastFlashTimer=setTimeout(()=>$("last-input").classList.remove("active"),FLASH_MS);
@@ -93,7 +118,7 @@ function render(){
   $("keyboard-mode").disabled=!online||!keyboardSupported||saving||dirty;
   $("keyboard-mode").textContent=keyboardEnabled?"Disable keyboard output":"Enable keyboard output";
   $("keyboard-status").textContent=!online?"":keyboardSupported?(keyboardEnabled?"Combined PowerMic + keyboard mode":"Original PowerMic-only mode"):"Firmware update required";
-  $("keyboard-note").textContent=!keyboardSupported?"Standard keyboard assignments require the optional v3 firmware update below.":keyboardEnabled?"Keyboard output is enabled. Test new mappings in Notepad and verify PowerScribe compatibility before use.":"Enable keyboard output to assign normal keyboard keys. This reboots the Feather and changes its HID descriptor.";
+  $("keyboard-note").textContent=!board?.native_passthrough?"Automatic native key passthrough requires the v4 firmware below.":keyboardEnabled?"Native keyboard passthrough is enabled. PowerMic overrides replace the original key.":"Enable keyboard output to pass through ordinary unassigned keys. This restarts the Feather and changes its HID descriptor.";
   $("learn").disabled=!usable||saving;
   $("run").disabled=!usable||!board.learn||dirty||saving;
   $("save").disabled=!editable||!dirty;
@@ -101,18 +126,19 @@ function render(){
   $("mode").textContent=!online?"Offline":board.learn?"Learning — HID output paused":"Running saved mappings";
   $("live-note").hidden=!online;
   $("live-note").textContent=board?.live_input?"Live button highlights enabled in Learn and Run modes.": "Learn mode highlights enabled. For Run-mode highlights, install the optional firmware update below.";
-  $("empty").hidden=Object.keys(mapping).length>0;
+  const keys=[...new Set([...Object.keys(mapping),...observed])];
+  $("empty").hidden=keys.length>0;
   $("empty").textContent=usable?"Click Learn buttons, then press a physical button.":"Connect the Feather and a macro pad to get started.";
   $("table").hidden=!$("empty").hidden;
   $("rows").replaceChildren();
-  for(const key of Object.keys(mapping)){
+  for(const key of keys){
     const tr=document.createElement("tr"), id=document.createElement("td"), value=document.createElement("td"), remove=document.createElement("td");
     tr.dataset.key=key;
     if((flashUntil.get(key)||0)>Date.now())tr.classList.add("pressed");
-    id.textContent=key;id.className="row-id";
+    id.textContent=inputName(key)?inputName(key)+" · "+key:key;id.className="row-id";
     const select=document.createElement("select");select.setAttribute("aria-label","Action for "+key);
     const addOption=(parent,val,name)=>{const op=document.createElement("option");op.value=String(val);op.textContent=name;parent.append(op);};
-    addOption(select,0,"Unassigned");
+    addOption(select,0,defaultAction(key));
     const powerGroup=document.createElement("optgroup");powerGroup.label="PowerMic II";
     for(const [bit,name] of actions)addOption(powerGroup,bit,name);
     select.append(powerGroup);
@@ -123,10 +149,15 @@ function render(){
         select.append(group);
       }
     }
-    select.value=String(mapping[key]);select.disabled=!editable;
-    select.onchange=()=>{mapping[key]=select.value.startsWith("kbd:")?select.value:Number(select.value);dirty=true;render();};
+    select.value=String(mapping[key]||0);select.disabled=!editable;
+    select.onchange=()=>{
+      const value=select.value.startsWith("kbd:")?select.value:Number(select.value);
+      observed.add(key);
+      if(value)mapping[key]=value;else delete mapping[key];
+      dirty=true;render();
+    };
     value.append(select);
-    const del=document.createElement("button");del.textContent="Remove";del.disabled=!editable;del.onclick=()=>{delete mapping[key];dirty=true;render();};remove.append(del);
+    const del=document.createElement("button");del.textContent="Reset";del.setAttribute("aria-label","Reset override for "+key);del.disabled=!editable||!Object.hasOwn(mapping,key);del.onclick=()=>{observed.add(key);delete mapping[key];dirty=true;render();};remove.append(del);
     tr.append(id,value,remove);$("rows").append(tr);
   }
 }
@@ -138,15 +169,16 @@ function onMessage(msg){
   if(msg.type==="pm-info"){
     const changed=!board||board.device!==msg.device;
     board=msg;
-    if(changed)clearHighlights();
+    if(changed){clearHighlights();observed.clear();}
     if(changed||!dirty){mapping={...msg.mapping};dirty=false}
     if(!msg.learn&&dirty){mapping={...msg.mapping};dirty=false;status("Learn mode ended. Unsaved changes discarded.",true)}
     render();
   }else if(msg.type==="input"&&board?.device&&typeof msg.key==="string"&&/^(key|mkey|mouse|consumer):[0-9]+$/.test(msg.key)){
-    if(board.learn){
-      if(!Object.hasOwn(mapping,msg.key)){mapping[msg.key]=0;dirty=true;render()}
-      status("Detected "+msg.key+". Choose its action.");
+    if(!observed.has(msg.key)){
+      observed.add(msg.key);
+      if(!Object.hasOwn(mapping,msg.key))render();
     }
+    if(board.learn)status("Detected "+(inputName(msg.key)||msg.key)+". Choose its action.");
     highlight(msg.key);
   }else if(msg.type==="ack"&&msg.cmd==="keyboard-mode"){
     status("Restarting with the selected USB output mode. Reconnect the Feather when it appears again.");
@@ -190,7 +222,7 @@ async function disconnect(confirmDirty=true){
   try{if(writer)writer.releaseLock()}catch{}
   writer=null;reader=null;reading=null;
   try{if(port)await port.close()}catch{}
-  port=null;board=null;dirty=false;saving=false;mapping={};closing=false;clearHighlights();render();
+  port=null;board=null;dirty=false;saving=false;mapping={};observed.clear();closing=false;clearHighlights();render();
 }
 function doSend(msg){return send(msg).catch(e=>{saving=false;status(e.message,true);render()})}
 $("connect").onclick=connect;
