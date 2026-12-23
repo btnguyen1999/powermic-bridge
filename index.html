@@ -251,6 +251,14 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 <div class="settings-line"><div><div id="keyboard-status"></div><p id="keyboard-note"></p></div><button id="keyboard-mode" disabled>Enable keyboard output</button></div>
 <div class="settings-line"><p>Make the CIRCUITPY drive writable for updates or recovery.</p><button id="restore" disabled>Update / restore mode</button></div>
 
+
+<details id="usb-compat-test" open><summary>Investigating Dictate after v6</summary>
+<p>V6 hides CIRCUITPY, which changes the composite USB configuration from v5. The PowerMic report bytes are unchanged. This USB layout change is a compatibility suspect, and the cause of the reported Dictate problem remains unconfirmed.</p>
+<a class="download" href="PowerMic_USB_Compatibility_Test.zip" download>Download reversible USB compatibility test (.zip)</a>
+<p>This test replaces only boot.py with the exact v5 file. V6 macros, key assignments and libraries stay intact. The ZIP includes the original v6 boot.py to reverse the test and step-by-step instructions. Keep PowerScribe settings and button assignments unchanged while comparing.</p>
+<p class="warning">The test makes CIRCUITPY visible to Windows again, normally read-only. Files on the board, including saved plaintext passwords, can be read from the connected PC. Read-only access does not protect their confidentiality.</p>
+<p>This is a diagnostic build, not a verified fix. A recurring need to turn the microphone on separately after each Dictate press still needs hardware and PowerScribe testing.</p>
+</details>
 <details id="macro-upgrade" open><summary>Multi-step macros update (v6)</summary>
 <p>This update adds on-board website and text macros. PowerMic, keyboard, shortcuts and the visual key map remain available. Your existing USB identity and HID descriptors are retained.</p>
 <a class="download" href="PowerMic_Macro_Update.zip" download>Download v6 firmware (.zip)</a>
