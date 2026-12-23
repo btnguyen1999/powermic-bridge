@@ -321,7 +321,7 @@ function actionLabel(key){
 const flashUntil=new Map(), flashTimers=new Map(), FLASH_MS=650;
 let lastFlashTimer=null;
 function clearHighlights(){
-  lastKey=null;
+  lastKey=null;clearLights();
   for(const timer of flashTimers.values()) clearTimeout(timer);
   flashTimers.clear();flashUntil.clear();clearTimeout(lastFlashTimer);
   $("last-input").classList.remove("active");
@@ -329,14 +329,18 @@ function clearHighlights(){
 }
 function highlight(key){
   lastKey=key;
-  const pos=positionFor(key);
-  if(pos)caps.get(pos.id).classList.add("flash");
+  const pos=positionFor(key)||(key.includes("+")&&positionFor(splitInput(key)[0]));
+  if(pos){
+    if(!armed&&!bindAfterLearn&&selected!==pos.id){
+      selected=pos.id;paintDevice();renderEditor();
+    }
+    lightCap(pos.id,links[pos.id]);
+  }
   clearTimeout(flashTimers.get(key));
   flashUntil.set(key,Date.now()+FLASH_MS);
   for(const row of $("rows").children)if(row.dataset.key===key)row.classList.add("pressed");
   flashTimers.set(key,setTimeout(()=>{
     flashUntil.delete(key);flashTimers.delete(key);
-    const current=positionFor(key);if(current)caps.get(current.id).classList.remove("flash");
     for(const row of $("rows").children)if(row.dataset.key===key)row.classList.remove("pressed");
   },FLASH_MS));
   $("last-key").textContent=(pos?displayPosition(pos)+" · ":"")+(inputName(key)||key);
@@ -438,10 +442,27 @@ function chooseLayout(id,automatic=false){
   if(!automatic&&useful())saveLocal(prefId(),id);
   loadLinks();drawDevice();clearHighlights();if(!automatic){status("");render()}
 }
+const lights=new Map();
+function clearLights(){
+  for(const [id,item] of lights){
+    clearTimeout(item.timer);
+    caps.get(id)?.classList.remove("flash");
+  }
+  lights.clear();
+}
+function lightCap(id,input){
+  const cap=caps.get(id);
+  if(!cap)return;
+  clearTimeout(lights.get(id)?.timer);
+  cap.classList.add("flash");
+  const timer=setTimeout(()=>{cap.classList.remove("flash");lights.delete(id)},FLASH_MS);
+  lights.set(id,{input,timer});
+}
 function chooseSlot(id){
   cancelCapture();selected=id;
   if(canEdit()&&!links[id])armed=true;
   status("");paintDevice();renderEditor();
+  if(!board)lightCap(id,null);
 }
 function visualKind(action){
   if(typeof action==="number")return "pm";
@@ -473,7 +494,10 @@ function paintDevice(){
     const title=displayPosition(s)+(key?" · "+input:"")+(label?" → "+label:offline?" · Preview":" · Unlinked");
     cap.setAttribute("aria-label",title);cap.title=title;cap.setAttribute("aria-pressed",String(s.id===selected));
     cap.classList.toggle("armed",armed&&s.id===selected);
-    cap.classList.toggle("flash",!!key&&((flashUntil.get(key)||0)>Date.now()));
+    const lit=lights.get(s.id);
+    if(lit&&(lit.input!==(board?key:null))){
+      clearTimeout(lit.timer);lights.delete(s.id);cap.classList.remove("flash");
+    }
     if(kind)cap.dataset.kind=kind;else delete cap.dataset.kind;
     cap.querySelector(".dot").hidden=!kind;
     const legend=cap.querySelector(".legend"),sub=cap.querySelector(".sub");
@@ -496,6 +520,7 @@ function linkPosition(key){
   }
   const old=links[selected];
   links[selected]=key;
+  if((flashUntil.get(key)||0)>Date.now())lightCap(selected,key);
   storeLinks();cancelCapture();
   status(storageFailed?"Position linked for this session. Browser storage is unavailable.":old&&old!==key?"Position updated. Previous output settings remain in All assignments.":"");
   render();
@@ -564,7 +589,7 @@ function renderEditor(){
     addEditor(chooser,key,action,previewMode||editable,choose,true,previewMode);
   }
   let help="";
-  if(previewMode)help="Preview a key’s output here. Connect your Feather to link physical keys and save assignments.";
+  if(previewMode)help="Click a key to see it light up and preview an output. Connect the Feather to link physical keys and save assignments.";
   else if(offline)help="Plug a keypad into the Feather’s USB-A port.";
   else if(waiting)help="Learn mode pauses output. Linking a position keeps the input’s existing action.";
   else if(!key)help=board.learn?"Click an unlinked key in the picture, then press it on your keypad.":"Select a key in the picture, then choose Learn this key to pair it.";
