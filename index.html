@@ -190,6 +190,10 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 #macros .tools{margin-top:12px}#macros .macro-step .tools{margin-top:0;gap:5px}#macros .macro-step button{padding:5px 10px;font-size:13px}
 #macro-edit>label{display:block;margin-top:14px}#macro-unsaved{color:var(--warn)}
 #macros .warning{border-left:3px solid var(--warn);padding-left:12px}
+
+#pm-trace{width:100%;min-height:135px;resize:vertical;margin-top:12px;padding:12px;background:#101720;color:#dce8f6;border:1px solid #46576c;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
+#pm-monitor .tools{margin-block:12px}#pm-current{display:block;color:var(--ink);margin-top:10px;font-size:17px}
+#pm-count{color:var(--muted);font-size:13px}
 </style></head>
 <body>
 <header><div class="shell top">
@@ -245,6 +249,17 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 <p>Password fields are never read back from the board. When editing a saved password step, leave its field empty to keep the stored value. Replace it by typing a new value. Macro drafts stay in this tab’s memory and clear on disconnect. Saving a macro and saving key assignments are separate actions.</p>
 </div>
 <p>Macros start only on a physical key press in Run mode. Holding the key does not repeat a macro. Another macro press while one is running is ignored. Other keypad typing is suppressed during a macro. Assign “Stop macro” to a spare key for a dedicated cancel button.</p>
+</div></details>
+
+<details class="block" id="pm-monitor"><summary>PowerMic report monitor</summary><div class="detail">
+<p>This reads the PowerMic button reports received by Windows through WebHID. It works with existing firmware and does not require Python. Keep the Feather in Run mode for the test.</p>
+<div class="tools"><button id="pm-start">Read PowerMic reports</button><button id="pm-stop" disabled>Disconnect monitor</button><button id="pm-clear">Clear</button><button id="pm-copy" disabled>Copy reports</button></div>
+<p id="pm-note" role="status">Choose the Feather’s PowerMicII-NS interface in the browser’s device picker. If an original PowerMic is also connected, select the Feather’s entry. If the entries are indistinguishable, stop here and identify the Feather on a separate test PC.</p>
+<strong id="pm-current" role="status">Waiting for a button press</strong><span id="pm-count"></span>
+<label for="pm-trace">PowerMic reports</label><textarea id="pm-trace" readonly spellcheck="false" aria-label="PowerMic reports" placeholder="Press Dictate once, release it, then press Next field once."></textarea>
+<p>Expected payloads are <code>00 04 00</code> for Dictate, <code>00 08 00</code> for Next field, and <code>00 00 00</code> on release. Report ID 2 is normal in combined keyboard mode. ID 0 is normal in PowerMic-only mode.</p>
+<p>The monitor filters for the PowerMic collection and ignores keyboard reports. Results stay in this tab’s memory. It sends no HID output or feature requests and does not edit mappings or PowerScribe preferences.</p>
+<p>If Dictate and its release appear correctly, that confirms the button reports reach Windows through this monitor. It does not prove PowerScribe received or acted on them. If browser access fails, keep the error message. Do not change browser security policies. Stop the monitor before comparing normal PowerScribe behavior.</p>
 </div></details>
 <details class="block" id="settings"><summary><span class="symbol keys" aria-hidden="true"></span>Feather settings &amp; firmware</summary>
 <div class="detail">
@@ -1009,4 +1024,90 @@ if("serial" in navigator)navigator.serial.addEventListener("disconnect",e=>{if(e
 document.addEventListener("click",e=>{if(e.target.closest("#editor,#all,.cap,#macros"))refreshLearn()});
 window.addEventListener("beforeunload",e=>{if(dirty||macroDirty){e.preventDefault();e.returnValue=""}});
 drawDevice();render();renderMacros();
+// Receives only the PowerMic button collection. No output or feature requests.
+let pmMonitor=null,pmMonitorOwns=false,pmReportIds=new Set(),pmTrace=[],pmState=null,pmDownAt=null,pmDownCount=0,pmUpCount=0;
+const pmHex=v=>v.toString(16).padStart(2,"0").toUpperCase();
+function pmNote(text,error=false){$("pm-note").textContent=text;$("pm-note").className=error?"warning":""}
+function pmSummary(){
+  $("pm-count").textContent="Dictate presses "+pmDownCount+" · releases "+pmUpCount;
+}
+function pmLine(line){
+  pmTrace.push(line);
+  if(pmTrace.length>60)pmTrace.shift();
+  $("pm-trace").value=pmTrace.join("\n");
+  $("pm-copy").disabled=!pmTrace.length;
+}
+function pmReceive(event){
+  if(event.device!==pmMonitor||!pmReportIds.has(event.reportId)||event.data.byteLength!==3)return;
+  const b=[event.data.getUint8(0),event.data.getUint8(1),event.data.getUint8(2)];
+  if(b[0]!==0)return;
+  const state=b[1]|(b[2]<<8),now=performance.now();
+  const label=actions.filter(([bit])=>state&bit).map(([,name])=>name).join(" + ")||(state?"Unknown buttons":"Released");
+  let extra="";
+  if(state&4){
+    if(pmState===null||!(pmState&4)){pmDownAt=now;pmDownCount++}
+  }else if(pmState!==null&&(pmState&4)){
+    pmUpCount++;extra=" · Dictate held "+Math.round(now-pmDownAt)+" ms";pmDownAt=null;
+  }
+  pmState=state;
+  $("pm-current").textContent=label;
+  pmLine("ID "+event.reportId+" · "+b.map(pmHex).join(" ")+" · "+label+extra);
+  pmSummary();
+}
+function pmReset(){
+  pmTrace=[];pmState=null;pmDownAt=null;pmDownCount=0;pmUpCount=0;
+  $("pm-trace").value="";$("pm-current").textContent="Waiting for a button press";
+  $("pm-copy").disabled=true;pmSummary();
+}
+async function pmStop(note="Monitor disconnected. Results are kept until Clear."){
+  const device=pmMonitor,owned=pmMonitorOwns;
+  pmMonitor=null;pmMonitorOwns=false;pmReportIds.clear();
+  if(device){
+    device.removeEventListener("inputreport",pmReceive);
+    if(owned&&device.opened)try{await device.close()}catch{}
+  }
+  $("pm-start").disabled=false;$("pm-stop").disabled=true;
+  pmNote(note);
+}
+async function pmStart(){
+  if(!("hid" in navigator)){pmNote("WebHID is unavailable. Use desktop Chrome or Edge if your workplace allows it.",true);return}
+  if(pmMonitor)return;
+  $("pm-start").disabled=true;
+  try{
+    const selectedDevices=await navigator.hid.requestDevice({filters:[{vendorId:0x0554,productId:0x1001,usagePage:1,usage:0}]});
+    const matching=selectedDevices.filter(d=>d.collections.some(c=>c.usagePage===1&&c.usage===0));
+    if(matching.length!==1){
+      $("pm-start").disabled=false;
+      pmNote(matching.length?"Choose one Feather device to monitor.":"No PowerMic button interface selected.");
+      return;
+    }
+    const device=matching[0];
+    const ids=new Set();
+    for(const c of device.collections){
+      if(c.usagePage!==1||c.usage!==0)continue;
+      for(const r of c.inputReports||[])if(r.reportId===0||r.reportId===2)ids.add(r.reportId);
+    }
+    if(!ids.size)throw Error("The selected device does not expose the expected PowerMic input report.");
+    const owned=!device.opened;
+    if(owned)await device.open();
+    pmMonitor=device;pmMonitorOwns=owned;pmReportIds=ids;
+    device.addEventListener("inputreport",pmReceive);
+    pmReset();$("pm-stop").disabled=false;
+    pmNote("Reading PowerMic reports from "+device.productName+". Leave the bridge in Run mode and press Dictate once, release, then press Next field once.");
+  }catch(e){
+    await pmStop();
+    pmNote("Could not open the PowerMic monitor. Browser policy or another application may prevent access. "+e.message,true);
+  }
+}
+$("pm-start").onclick=pmStart;
+$("pm-stop").onclick=()=>pmStop();
+$("pm-clear").onclick=pmReset;
+$("pm-copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("pm-trace").value);pmNote("Copied the PowerMic button reports.")}
+  catch{pmNote("Select the report text below and copy it manually.",true)}
+};
+if("hid" in navigator)navigator.hid.addEventListener("disconnect",e=>{if(e.device===pmMonitor)pmStop("The monitored USB device disconnected. Results are kept.")});
+window.addEventListener("pagehide",()=>pmStop());
+pmSummary();
+
 </script></body></html>
