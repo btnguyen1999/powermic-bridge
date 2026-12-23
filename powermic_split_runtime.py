@@ -10,12 +10,12 @@ import hashlib
 
 ROOT = Path(sys.argv[1])
 MANIFEST = {
-    "shared-module/usb_hid/Device.h": "ea779362a09540df46a2e8bf58bd602776a520f5b58ad27c3ea5d0d35a6029c0",
-    "shared-module/usb_hid/__init__.c": "d943dbea077c1407e7e4961dcea934eddd9ca2f1f2f563fe23f6966ac01264ce",
-    "shared-module/usb_hid/__init__.h": "27dbcc81a92193b31c590d8ce32b03863428444d6aee7763e5070569432a6b22",
-    "shared-module/usb_hid/Device.c": "7cf723ff024cdb3638cb10440e7aa72e8a097353431c08f7728e8d07d5ebdb66",
-    "supervisor/shared/usb/tusb_config.h": "36aab8aefeffa12dbe24d3065497c422388d775f40635c3de757c9efe1e678cf",
-    "shared-bindings/usb_hid/__init__.c": "14d44e4b5a69994382b2ea132b9db45d649a2946b198324e00866516a9308b15"
+    "shared-module/usb_hid/Device.h": "93300f0c11492119e193e4d018012a4443498ab54d067f2bb7d6974f2cefb033",
+    "shared-module/usb_hid/__init__.c": "9911186ed518ed2d918fbb8bc7cff9b2f808d6819c5747c354ba6e90fa26f2c4",
+    "shared-module/usb_hid/__init__.h": "3ce341b1520bd55d4e8c01a5d89b8607e3c35b7a72c9a99a6193fc7c4b4850cc",
+    "shared-module/usb_hid/Device.c": "0adb0377a177e2ec86b8531aa6ba82c8ce16ed68c56cf18b94d539e14660a827",
+    "supervisor/shared/usb/tusb_config.h": "6955a8c7adc42b9e702f0e6b77e2b796f630df43026391edda9d7689efa3452b",
+    "shared-bindings/usb_hid/__init__.c": "f7d18b91c8ee2ed64841b8a6a070945e1cacb45a2b70b8fee31e7d7d59764c07"
 }
 
 def read(name):
