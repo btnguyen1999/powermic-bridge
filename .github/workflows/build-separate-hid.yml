@@ -1,0 +1,66 @@
+name: Build separate PowerMic and keyboard firmware
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-separate-hid.yml'
+      - 'powermic_split_runtime.py'
+      - 'powermic_split_verify.py'
+permissions:
+  contents: read
+jobs:
+  feather:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CP_VERSION: 11.0.0
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: adafruit/circuitpython
+          ref: 490c2d0460ba38a6e25a71f16db35cf96d3fe7e5
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gettext mtools dosfstools
+          python -m pip install -r upstream/requirements-dev.txt
+      - name: Install ARM toolchain used by CircuitPython 11
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: '15.3.Rel1'
+      - name: Fetch exact board dependencies
+        working-directory: upstream
+        run: python tools/ci_fetch_deps.py adafruit_feather_rp2040_usb_host
+      - name: Apply and verify the USB interface patch
+        run: |
+          python powermic_split_runtime.py upstream
+          python powermic_split_verify.py upstream
+      - name: Build mpy-cross
+        run: make -C upstream/mpy-cross -j2
+      - name: Build Feather RP2040 USB Host runtime
+        run: make -C upstream/ports/raspberrypi BOARD=adafruit_feather_rp2040_usb_host TRANSLATION=en_US -j2
+      - name: Collect firmware and build information
+        run: |
+          mkdir -p separate-hid
+          cp upstream/ports/raspberrypi/build-adafruit_feather_rp2040_usb_host/firmware.uf2 separate-hid/PowerMic_Separate_Interfaces.uf2
+          echo 'Custom CircuitPython 11.0.0 for Adafruit Feather RP2040 USB Host' > separate-hid/BUILD_INFO.txt
+          echo 'Upstream commit 490c2d0460ba38a6e25a71f16db35cf96d3fe7e5' >> separate-hid/BUILD_INFO.txt
+          echo 'PowerMic report ID 0 on HID instance 0; keyboard report ID 1 on HID instance 1' >> separate-hid/BUILD_INFO.txt
+          arm-none-eabi-gcc --version >> separate-hid/BUILD_INFO.txt
+          sha256sum separate-hid/PowerMic_Separate_Interfaces.uf2 >> separate-hid/BUILD_INFO.txt
+          arm-none-eabi-nm --defined-only upstream/ports/raspberrypi/build-adafruit_feather_rp2040_usb_host/firmware.elf | grep -E 'flash_binary|filesystem|internal_flash' >> separate-hid/BUILD_INFO.txt || true
+          cp powermic_split_runtime.py powermic_split_verify.py upstream/LICENSE separate-hid/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PowerMic-Separate-Interfaces-Feather-RP2040-USB-Host
+          path: separate-hid/
+          if-no-files-found: error
+          retention-days: 30
