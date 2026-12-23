@@ -1,33 +1,233 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PowerMic Bridge | Configurator</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f141b">
+<title>PowerMic Bridge | Key mapping</title>
 <style>
-:root{color-scheme:light dark;--canvas:#f4f6fa;--panel:white;--ink:#172538;--muted:#59687c;--line:#d9e1eb;--accent:#135d79;--soft:#e2f2f5;--warn:#825308}
-@media(prefers-color-scheme:dark){:root{--canvas:#111923;--panel:#1b2634;--ink:#e5edf5;--muted:#a5b4c6;--line:#364653;--accent:#81d3e2;--soft:#213f48;--warn:#ffce77}}
-*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:32px 22px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}h1{font-size:24px;margin:0}p{margin:6px 0 14px;color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:18px}h2{font-size:18px;margin:0 0 10px}button,select{font:inherit;border:1px solid var(--line);border-radius:7px;padding:9px 12px;color:var(--ink);background:var(--panel)}button{cursor:pointer;font-weight:600}button.primary{background:var(--accent);color:var(--panel);border-color:var(--accent)}button:disabled,select:disabled{opacity:.45;cursor:not-allowed}button:hover:not(:disabled){outline:2px solid var(--accent)}.bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.status{color:var(--muted);font-size:13px}#message{min-height:26px;font-weight:500}#message.error{color:var(--warn)}#info{background:var(--soft);border-radius:8px;padding:12px;margin:12px 0}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:12px 5px;border-bottom:1px solid var(--line)}td:last-child{text-align:right}td select{width:100%}.empty{padding:24px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;text-align:center}code{font-family:ui-monospace,monospace}.row-id{font-family:ui-monospace,monospace;font-size:13px}details{color:var(--muted)}pre{font-size:12px;white-space:pre-wrap;max-height:220px;overflow:auto}#mode{font-weight:700;color:var(--accent)}@media(max-width:520px){main{padding:18px 12px}header{align-items:flex-start;flex-direction:column}section{padding:16px}td,th{padding:8px 2px}}
-
-tr[data-key] { transition: background-color .22s ease, box-shadow .22s ease; }
-tr.pressed { background: var(--soft); box-shadow: inset 4px 0 var(--accent); }
-tr.pressed .row-id { color: var(--accent); font-weight: 750; }
-tr td:first-child { padding-left: 12px; }
-#last-input { display: flex; flex-wrap:wrap; gap: .5rem; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; min-height: 50px; margin: 12px 0 18px; transition: background-color .22s; }
-#last-input.active { background: var(--soft); border-color: var(--accent); }
-#last-input strong { color: var(--accent); }
-#live-note { margin: 8px 0 0; font-size: .9rem; }
-summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
-details ol { padding-left: 24px; }
-.download { display: inline-flex; align-items:center; text-decoration:none; border:1px solid var(--accent); color:var(--accent); padding:9px 12px; border-radius:7px; font-weight:650; }
-.download:hover { background:var(--soft); }
-@media(prefers-reduced-motion:reduce){tr[data-key],#last-input{transition:none}}
-.modifiers { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin:8px 0 2px; font-size:.85rem; color:var(--muted); }
-.modifiers label { display:flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer; }
-.modifiers input { accent-color:var(--accent); width:14px; height:14px; }
-</style></head><body><main>
-<header><div><h1>PowerMic Bridge</h1><p>PowerMic II · USB Host remapper</p></div><div class="bar"><button id="connect" class="primary">Connect Feather</button><button id="disconnect" disabled>Disconnect</button></div></header>
-<section><h2>Connected input</h2><div id="info">Not connected</div><p id="mode">Offline</p><div class="bar"><button id="learn" disabled>Learn buttons</button><button id="run" disabled>Run saved mappings</button><button id="save" class="primary" disabled>Save to Feather</button></div><p id="message" role="status"></p><p>Learn mode pauses all output. Press the buttons you want to assign, choose a PowerMic override or keep Native, save any changes, then select Run.</p><div class="bar"><button id="keyboard-mode" disabled>Enable keyboard output</button><span id="keyboard-status" class="status"></span></div><p id="keyboard-note">Native passthrough and keyboard shortcuts require combined keyboard mode.</p></section>
-<section><h2>Button assignments</h2><div id="last-input" role="status" aria-live="polite"><span class="status">Last press</span><strong id="last-key">—</strong><span id="last-action"></span></div><p id="live-note" hidden></p><div id="empty" class="empty">Connect the Feather and a macro pad to get started.</div><table id="table" hidden><thead><tr><th>Physical input</th><th>Output action</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
-<section><h2>Available outputs</h2><p>Transcribe, Previous field, Dictate, Next field, Rewind, Fast forward, Stop / Play, Custom left, Enter / Select, Custom right. Labels describe the HID functions; PowerScribe settings control the actual behavior. Combined mode also supports standard keyboard keys, distinct numpad keys, and modifier shortcuts.</p><div class="bar"><button id="restore" disabled>Update / restore mode</button></div><p>Update mode restarts the board with its drive writable.</p>
-<details id="keyboard-upgrade" open><summary>Keyboard shortcuts + low-latency update (v5)</summary>
+:root{color-scheme:dark;--bg:#0e131a;--panel:#181f29;--line:#303b49;--ink:#f2f6fb;--muted:#abb9ca;--accent:#62dfcb;--soft:#203b3c;--blue:#90bdff;--purple:#ccb3ff;--warn:#ffc879;--ctrl:#222c39;--shadow:0 4px 14px #0001}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,select{font:inherit;font-weight:550;color:var(--ink);background:var(--ctrl);border:1px solid #3b4859;border-radius:9px;padding:10px 15px;min-width:0;cursor:pointer;transition:background-color .14s,border-color .14s,color .14s}
+button:not(.cap){display:inline-flex;justify-content:center;align-items:center;gap:8px;line-height:1.4}
+button:disabled,select:disabled{cursor:not-allowed;color:#8997a8;background:#1b2530;border-color:#303b49}
+button:hover:enabled,select:hover:enabled{background-color:#2d3b4c;border-color:#657a90}
+button.primary:enabled,a.download{background:var(--accent);border-color:transparent;color:#0b2726;font-weight:700}
+button.primary:hover:enabled,a.download:hover{background:#83efde}
+button.link{background:none;font-size:14px;color:var(--accent);padding:5px 2px;border:0}
+button.link:hover:enabled{background:none;text-decoration:underline}
+button.link:disabled{color:#8895a6}
+:focus-visible{outline:3px solid #8bc9ff;outline-offset:4px}
+a{color:var(--accent)}
+p,h1,h2,h3{margin:0}
+h1{font-size:27px;font-weight:680;letter-spacing:-.75px}h2{font-size:18px;letter-spacing:-.25px}
+p,details{color:var(--muted)}
+.shell{width:min(1190px,94%);margin:auto}
+header{background:#131a23;border-bottom:1px solid #293340}
+.top,.brand,.tools,.line,.toolbar,.settings-line,.mode,.legends,.tabset,.statusline,.signal{display:flex;align-items:center;gap:12px}
+.top,.line,.toolbar,.settings-line,.statusline{justify-content:space-between}
+.top{min-height:76px;padding:12px 0}
+.brand{font-size:21px;font-weight:710;letter-spacing:-.7px;white-space:nowrap}
+.wave{display:flex;align-items:center;justify-content:center;gap:3px;width:36px;height:36px;background:#173632;border-radius:11px;border:1px solid #29504b}
+.wave i{width:3px;height:8px;border-radius:5px;background:var(--accent)}
+.wave i:nth-child(2){height:17px}.wave i:nth-child(3){height:24px}.wave i:nth-child(4){height:13px}
+.tools{gap:10px;flex-wrap:wrap}
+#info{color:var(--muted);font-size:14px;overflow-wrap:anywhere;max-width:360px;margin-right:9px}
+#info:before,.mode:before,.legends i{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#8291a4;vertical-align:2px;margin-right:8px}
+#info.online:before,.mode.running:before{background:var(--accent);box-shadow:0 0 8px #65dec84a}
+.mode{font-size:14px;color:var(--muted);gap:0}.mode.learning{color:var(--warn)}.mode.learning:before{background:var(--warn)}
+main{padding:26px 0 38px}
+.toolbar{margin-bottom:20px;flex-wrap:wrap}
+.toolbar .line{gap:17px}
+.panel,details.block{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);min-width:0}
+#message:empty{display:none}
+#message{padding:12px 17px;margin-bottom:16px;color:#bceee7;background:#17302f;border-radius:10px;overflow-wrap:anywhere}
+#message.error,.warning{color:var(--warn)!important}
+#message.error{background:#332b21}
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) 356px;gap:18px;align-items:stretch}
+.visual{overflow:hidden;display:flex;flex-direction:column}
+.visual-head{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.tabset{padding:4px;gap:3px;background:#101720;border:1px solid #2f3a47;border-radius:11px}
+.tabset button{padding:8px 15px;border:1px solid transparent;background:none;font-size:14px;color:var(--muted);border-radius:7px}
+.tabset button[aria-pressed=true]{background:#253744;border-color:#36575e;color:#85ebdc;box-shadow:0 1px 4px #0003}
+#count{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;position:relative;flex:1;padding:28px 5% 32px;background:radial-gradient(circle,#37445563 .85px,transparent 1px) center/18px 18px,radial-gradient(ellipse at 50% 25%,#213040 0%,#151d27 72%);border-block:1px solid #2c3745}
+.legends{padding:16px 22px;gap:12px 23px;flex-wrap:wrap;font-size:13px;color:#b9c6d5}
+.legends i{background:var(--dot);width:9px;height:9px;margin-right:7px;vertical-align:1px}
+#editor{padding:22px;display:flex;flex-direction:column;gap:18px}
+#editor h2{font-size:19px} #editor p{font-size:14px}
+.key-heading{display:flex;align-items:center;gap:14px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+.key-heading strong{display:block;font-size:19px;font-weight:650;letter-spacing:-.4px}
+#selected-tag{display:grid;place-items:center;border-radius:10px;padding:6px;min-width:50px;height:49px;line-height:1.1;border:1px solid #42716d;box-shadow:0 3px #1e383c;color:#8aecde;background:linear-gradient(#2a494b,#223d42);font-weight:700;font-size:18px}
+#editor label,.field{display:block;color:#c6d1dd;font-size:14px;font-weight:600}
+#editor select,td select{width:100%;font-size:14px;min-height:43px}
+#editor select{margin-top:8px}
+#source-name{font-weight:600;font-size:16px;color:var(--ink);overflow-wrap:anywhere}
+#source-id{font-family:ui-monospace,monospace;color:#a8b8cf;font-size:13px}
+#source-state{border:1px solid var(--line);background:#111922;padding:12px 14px;border-radius:9px;margin-top:7px}
+#source-state.waiting{border-color:#64ddcb;background:#153332}
+#source-state p{margin-top:5px}
+#source-state p:empty,#source-id:empty,#known:empty{display:none}
+#edit-action:empty{display:none}
+#edit-prompt{background:#202b39;border-radius:10px;padding:14px 15px;line-height:1.55}
+#edit-prompt:empty{display:none}
+#edit-prompt strong{color:#e1eaf2}
+#learn-one,#editor-connect{width:100%}
+#area-actions{margin-top:auto;display:grid;gap:10px}
+#known select{padding:8px 9px}
+#forget{color:var(--muted)}
+.modifiers{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.modifiers label,#editor .modifiers label{display:inline-flex;align-items:center;gap:4px;font-weight:500;cursor:pointer}
+.modifiers input{margin:0;accent-color:var(--accent);width:16px;height:16px}
+#last-input{margin:16px 0;display:flex;align-items:center;gap:11px;flex-wrap:wrap;min-height:54px;padding:12px 20px;font-size:14px;color:var(--muted)}
+#last-input.active{border-color:var(--accent);background:#18302f}
+#last-key{color:var(--ink)} #last-action{color:#dde9f3}
+#live-note{font-size:13px;margin-left:auto}
+details.block{margin-top:12px}
+summary{cursor:pointer;font-weight:620;color:var(--ink);list-style:none;display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);width:7px;height:7px;margin-left:auto;margin-right:3px}
+details[open]>summary:after{transform:rotate(225deg)}
+.block>summary{padding:17px 21px;font-size:16px}
+.detail{padding:0 22px 21px}
+.detail p,.detail li{font-size:14px;margin:8px 0}
+.detail details{margin-top:14px;border-top:1px solid var(--line);padding:14px 0 0}
+.detail details>summary{font-size:15px}
+.settings-line{gap:16px;flex-wrap:wrap}
+#keyboard-note{max-width:610px}
+#keyboard-status{color:var(--ink);font-weight:570}
+#log{max-height:220px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere}
+.download{display:inline-block;text-decoration:none;border-radius:9px;padding:10px 16px;margin:8px 0}
+table{border-collapse:collapse;width:100%;text-align:left;color:var(--ink);table-layout:fixed}
+th,td{padding:12px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{font-size:14px;color:var(--muted);font-weight:550}th:first-child{width:34%}th:last-child{width:95px}
+td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 12px}
+.row-id{font-size:14px}tr.pressed{background:var(--soft);box-shadow:inset 3px 0 var(--accent)}
+#list-count{color:var(--muted);font-size:14px;font-weight:450}
+#dirty{font-size:13px;color:var(--warn)}
+#connection-note{font-size:13px;color:var(--muted);margin-top:16px}
+#list-help{margin-top:0}
+.empty{padding:12px 0}
+.symbol{width:17px;height:17px;display:inline-block;position:relative;flex:none}
+.symbol.plug{border:2px solid currentColor;border-radius:2px 2px 5px 5px;width:14px;height:9px;transform:rotate(40deg);margin:3px 3px 2px 0}
+.plug:before,.plug:after{content:"";position:absolute;background:currentColor;width:2px;height:5px;left:1px;top:-7px;box-shadow:6px 0 currentColor}
+.plug:after{left:4px;top:7px;box-shadow:none}
+.symbol.save{width:15px;height:15px;border:1.6px solid currentColor;border-radius:3px}
+.save:before,.save:after{content:"";position:absolute;width:7px;height:3px;top:0;left:2px;border:1px solid currentColor}
+.save:after{top:auto;bottom:0;height:5px;border-radius:2px}
+.symbol.learn{width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;box-shadow:inset 0 0 0 3px var(--ctrl);background:currentColor}
+.symbol.keys{width:19px;height:14px;border:1.6px solid currentColor;border-radius:3px}
+.keys:before{position:absolute;content:"";width:2.5px;height:2.5px;left:2px;top:2px;background:currentColor;box-shadow:5px 0,10px 0,0 5px,5px 5px,10px 5px}
+.symbol.list{height:2px;width:16px;background:currentColor;box-shadow:0 5px,0 -5px}
+.symbol.play{width:0;height:0;border-left:10px solid currentColor;border-block:6px solid transparent}
+.device{position:relative;width:100%;isolation:isolate;container-type:inline-size;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 16px 13px #0006) drop-shadow(0 5px 3px #0005)}
+.device.doio{max-width:540px;aspect-ratio:600/402}
+.doio .body{position:absolute;inset:0;border-radius:4.5% 4.5% 18% 4.5% / 6.6% 6.6% 26.8% 6.6%;background:linear-gradient(130deg,#50555f 0%,#343941 32%,#2c3038 64%,#1e2229 99%);box-shadow:inset 0 2px 1px #959ba5,inset 2px 0 2px #626973,inset -2px -2px 2px #080b0f,0 5px 0 #171b23,0 6px 1px #666c77,0 8px 1px #12171e}
+.doio .body:before{content:"";position:absolute;inset:.85% .65%;border-radius:inherit;border:1px solid #171b20;box-shadow:inset 0 1px 1px #c3cede30;background:repeating-linear-gradient(103deg,#fff1 0,transparent .3px,transparent 2px);opacity:.3}
+.doio .well{position:absolute;background:#0a0d13;inset:9.1% 36.8% 10.7% 7.2%;border-radius:2%;box-shadow:0 1px 0 #666c77,0 -1px 2px #171920,inset 0 2px 4px #000}
+.logo{position:absolute;bottom:2.1%;left:7.2%;width:56%;text-align:center;font:900 3cqw/1 Arial,sans-serif;color:#b8bec6;letter-spacing:.19em;text-shadow:0 1px 1px #16191d}
+.display{position:absolute;left:70%;width:21.5%;height:9%;top:38%;background:linear-gradient(165deg,#192330,#090e15);color:#85f9e1;font:600 2.25cqw/1 ui-monospace,monospace;letter-spacing:.07em;text-shadow:0 0 7px #37c8cd;display:flex;justify-content:center;align-items:center;box-shadow:inset 0 0 0 .8cqw #20252b,inset 0 .8cqw 1cqw #000,0 1px 1px #696f78,0 -1px 2px #101216;border-radius:1.1cqw}
+.knob{position:absolute;top:15%;width:11.7%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 15deg,#bfc5ce,#f7f9fa,#6d7278,#acb2ba,#e4e6ec,#767d86,#d4d7db,#a5adb7,#f4f7fb,#bfc5ce);box-shadow:0 .5cqw .5cqw #000c,0 .7cqw 0 #4c515c,0 0 0 .7cqw #11151a,0 0 0 1.2cqw #22272e,0 .3cqw .3cqw 1.2cqw #14171b}
+.knob:before,.knob:after{content:"";position:absolute;inset:4%;border-radius:50%;background:repeating-radial-gradient(#ffffff1f 0,#292b321f .45px,transparent 1px,transparent 1.6px),conic-gradient(from 30deg,#929aa0,#e6e8ea 16%,#999fa5 34%,#c9cdd1 48%,#8b9299 59%,#e1e4e7 73%,#a8acaf 90%,#929aa0);box-shadow:inset 0 1px 2px #fff8,inset 0 -1px 1px #0003}
+.knob:after{inset:7% 48% auto;height:12%;border-radius:3px;background:#424850;box-shadow:0 1px 1px #fff6}
+.knob.k1{left:67.3%;transform:rotate(-20deg)}.knob.k2{left:82.6%;transform:rotate(22deg)}
+.knob.k3{width:22.3%;top:55.5%;left:69.8%}
+.knob.k3:before{inset:2.4%}
+.knob.k3:after{inset:6% 48.6% auto;height:10%}
+.cap{position:absolute;padding:0;appearance:none;border:0;font:600 3cqw/1.16 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;min-width:0;transition:transform .11s,filter .11s;outline-offset:2px;touch-action:manipulation}
+.cap:after{content:"";position:absolute;inset:7% 10% 16%;border-radius:15%;z-index:0}
+.cap .face{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:.5cqw;width:94%;min-width:0;max-width:100%;margin-bottom:.65cqw}
+.cap .legend{overflow:hidden;max-width:100%;white-space:nowrap;text-overflow:ellipsis}
+.cap .sub{display:block;max-width:98%;font-size:1.83cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.3}
+.cap .sub:empty{display:none}
+.cap .dot{position:absolute;top:10%;right:10%;width:1.15cqw;aspect-ratio:1;z-index:2;border-radius:50%;background:var(--kind);box-shadow:0 0 0 1px #0002}
+.doio .cap{--top:#f6f5f0;--top2:#dadbd7;--side:#b0b3b2;--rim:#dbdbd6;--bottom:#898e91;--txt:#505960;color:var(--txt);border-radius:11%;background:conic-gradient(from 45deg at 51% 48%,var(--side) 0deg 87deg,var(--bottom) 93deg 181deg,var(--rim) 185deg 268deg,var(--top) 273deg 355deg,var(--side) 360deg);box-shadow:0 .5cqw .3cqw #0009,inset 0 1px 2px #fffc,inset 0 -1px 2px #0005}
+.doio .cap:after{background:linear-gradient(160deg,var(--top2),var(--top) 80%);box-shadow:inset 0 1px 3px #0002,0 1px 2px #fff8}
+.cap[data-kind=pm]{--kind:#62dfcb}
+.cap[data-kind=kbd]{--kind:#90bdff}
+.cap[data-kind=shortcut]{--kind:#cbadff}
+.cap[data-kind=native]{--kind:#e4e9f0}
+.doio .cap[data-kind=pm]{--top:#9cf1df;--top2:#6ad0bf;--rim:#69c2ae;--bottom:#397f76;--side:#50a594;--txt:#11352f}
+.doio .cap[data-kind=kbd]{--top:#bddaff;--top2:#93bced;--rim:#82a8de;--bottom:#526e95;--side:#6a8fb9;--txt:#192f50}
+.doio .cap[data-kind=shortcut]{--top:#e1d2ff;--top2:#c6a6ed;--rim:#b699db;--bottom:#745f90;--side:#9574b6;--txt:#402b5a}
+.doio .cap[data-kind=native]{--txt:#152435}
+.doio .cap[data-kind=native] .dot{background:#566574}
+.cap:hover:enabled{transform:translateY(-.4cqw);filter:brightness(1.09);z-index:3}
+.cap[aria-pressed=true]{outline:.48cqw solid #68f7db;outline-offset:.13cqw;z-index:4;filter:drop-shadow(0 0 .85cqw #48ffcf73)}
+.cap.armed{outline-color:#ffd794;animation:breathe 1.35s ease-in-out infinite}
+.cap.flash{filter:brightness(1.08) drop-shadow(0 0 1.1cqw #ffc569);outline:.48cqw solid #ffd486;outline-offset:0;transform:translateY(.38cqw);z-index:5}
+.cap.flash:after{background:#ffe2a3!important;box-shadow:inset 0 1px 4px #db9d4a}
+.cap.flash .face{color:#2c2617}
+.cap:focus-visible{outline:.48cqw solid #95baff;z-index:5}
+@keyframes breathe{50%{filter:drop-shadow(0 0 1.4cqw #ffc477)}}
+.device.red{max-width:510px;aspect-ratio:690/626}
+.red .body,.red .shell-face{position:absolute;inset:0;clip-path:polygon(0 24%,5% 15%,14% 13%,17% 6%,62% .5%,86% 8%,86% 41%,97% 47%,100% 60%,84% 93%,72% 96%,67% 81%,16% 81%,15% 77%,4% 72%);background:linear-gradient(115deg,#818896,#282c34 45%,#464b54)}
+.red .shell-face{inset:.6%;background:linear-gradient(135deg,#3b3e48 0%,#20232a 52%,#12151a 100%)}
+.red .rest{position:absolute;left:5%;width:69%;top:82%;height:18%;background:linear-gradient(145deg,#41444e,#22272f);border-radius:12% 16% 23% 24%;clip-path:polygon(9% 0,88% 0,100% 80%,95% 100%,4% 100%,0 62%);box-shadow:inset 0 .5cqw .3cqw #525966,inset 0 -1cqw 1cqw #11151d}
+.red .brandtext{position:absolute;left:25.2%;top:9.3%;font:italic 900 2.25cqw/1 Arial,sans-serif;letter-spacing:-.04em;color:#fb737a}
+.red .well{position:absolute;inset:26.8% 16.8% 34% 19%;border-radius:1.4cqw;box-shadow:0 0 1cqw #111;background:linear-gradient(105deg,#ff6f6722,#ffa86655,#b0fb6d33,#59ebcd33,#8596fb50)}
+.red .cap{border-radius:12%;background:linear-gradient(130deg,#555c66,#272b32 48%,#0d1016 87%);box-shadow:inset 0 1px 0 #8d929766,0 0 .25cqw .4cqw #0a0c12,0 .45cqw .8cqw var(--glow,#0b151b);font-size:2.58cqw;color:#f5f8fa}
+.red .cap:after{inset:5% 6% 13%;border-radius:11%;background:linear-gradient(145deg,#404751,#252933);box-shadow:inset 0 1px 0 #73798555,inset 0 -1px 2px #15181c}
+.red .cap .face{margin-bottom:.45cqw;gap:.15cqw}
+.red .cap.small{font-size:2.1cqw}
+.red .cap.side{border-radius:1.2cqw;color:#ffb5a9}
+.red .cap.side:after{inset:4% 5% 7%}
+.red .cap.macro{font-size:2.1cqw;border-radius:.7cqw}
+.red .cap.space{rotate:-48deg;border-radius:1cqw}
+.red .cap[data-kind=pm],.red .cap[data-kind=kbd],.red .cap[data-kind=shortcut]{color:var(--kind)}
+.red .cap .sub{font-size:1.6cqw;color:inherit}
+.red .cap[data-kind] .dot{width:.85cqw;top:12%;right:9%}
+.red .cap.flash .face{color:#222}
+@media(max-width:1010px){.workbench{grid-template-columns:minmax(0,1fr) 320px;gap:14px}.visual-head{padding:14px 16px}.legends{gap:9px 14px;padding:14px 17px}.tabset button{padding:7px 10px}#editor{padding:18px}.stage{padding:20px 4% 26px}}
+@media(max-width:850px){.workbench{grid-template-columns:1fr}.top{flex-wrap:wrap}.toolbar{gap:12px}.visual-head{justify-content:space-between}#editor{gap:15px}#editor p{font-size:15px}#live-note{margin-left:0}.stage{padding:24px 4% 28px}.brand{font-size:19px}.toolbar .tools{gap:7px}.detail{padding:0 14px 16px}.shell{max-width:680px}}
+@media(max-width:590px){.shell{width:94%}.top{gap:10px}.brand{font-size:18px;gap:7px}.wave{transform:scale(.88)}.top .tools{display:contents}.top #info{order:3;max-width:100%;width:100%;margin:0;font-size:13px}.top button{font-size:13px;padding:9px 10px}.top #disconnect{margin-left:auto}.toolbar{gap:10px}h1{font-size:23px}.toolbar .line{width:100%;justify-content:flex-start;gap:10px}.toolbar .tools{width:100%;display:grid;grid-template-columns:1fr 1fr}.toolbar button{font-size:14px;padding:11px 6px}main{padding-top:16px}.visual-head{gap:8px;padding:12px}.tabset{width:100%}.tabset button{flex:1;padding:8px 4px;font-size:13px}.legends{font-size:12px;gap:8px 12px}.legends i{margin-right:4px}.stage{padding:20px 3% 24px}.red .cap .sub{display:none}.red .cap{font-size:3cqw}.red .cap.small{font-size:2.3cqw}.doio .cap .sub{font-size:2.2cqw}.block>summary{padding:16px}.statusline{flex-wrap:wrap}.row-id,td select,td:last-child button{font-size:12px}.row-id{width:30%}th:last-child{width:62px}td,th{padding:9px 2px}td:last-child button,td select{padding:8px 4px}#last-input{padding:13px 15px;gap:7px}#last-input #live-note{width:100%}.symbol.plug{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<header><div class="shell top">
+<div class="brand"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>PowerMic Bridge</div>
+<div class="tools"><span id="info" role="status">Disconnected</span><button class="primary" id="connect"><span class="symbol plug" aria-hidden="true"></span>Connect Feather</button><button id="disconnect" hidden>Disconnect</button></div>
+</div></header>
+<main class="shell">
+<div class="toolbar">
+<div class="line"><h1>Key mapping</h1><span id="mode" class="mode">Preview</span><span id="dirty" hidden>Unsaved changes</span></div>
+<div class="tools"><button id="learn" disabled><span class="symbol learn" aria-hidden="true"></span>Learn buttons</button><button id="run" disabled hidden><span class="symbol play" aria-hidden="true"></span>Run saved mappings</button><button id="save" class="primary" disabled><span class="symbol save" aria-hidden="true"></span>Save to Feather</button></div>
+</div>
+<p id="message" role="status"></p>
+<div class="workbench">
+<section class="visual panel" aria-label="Device map">
+<div class="visual-head">
+<div class="tabset" role="group" aria-label="Device layout">
+<button id="doio" aria-pressed="true">DOIO KB16</button><button id="red" aria-pressed="false">Redragon K585</button>
+</div><span id="count"></span>
+</div>
+<div class="stage"><div id="device" role="group"></div></div>
+<div class="legends"><span><i style="--dot:#e4e9f0"></i>Native</span><span><i style="--dot:#62dfcb"></i>PowerMic</span><span><i style="--dot:#90bdff"></i>Keyboard</span><span><i style="--dot:#cbadff"></i>Shortcut</span><span><i style="--dot:#ffd486"></i>Pressed</span></div>
+</section>
+<aside class="panel" id="editor">
+<div class="line"><h2>Key assignment</h2><button class="link" id="reset" hidden>Reset</button></div>
+<div class="key-heading"><span id="selected-tag"></span><div><strong id="selection"></strong><p id="position"></p></div></div>
+<div id="input-field">
+<div class="line"><span class="field">Physical input</span><button class="link" id="relink" hidden>Re-link</button></div>
+<div id="source-state"><span id="source-name"></span><span id="source-id"></span><p id="source-help"></p></div>
+<div id="known"></div>
+</div>
+<div id="choice"><label for="output" id="out-label">Output action</label><div id="edit-action"></div></div>
+<p id="edit-prompt"></p>
+<div id="area-actions"><button id="learn-one" hidden>Link this key</button><button id="forget" class="link" hidden>Unlink position</button></div>
+</aside>
+</div>
+<div class="panel" id="last-input" role="status" aria-live="polite"><span>Last press</span><strong id="last-key">—</strong><span id="last-action"></span><span id="live-note"></span></div>
+<details class="block" id="all"><summary><span class="symbol list" aria-hidden="true"></span>All assignments <span id="list-count"></span></summary>
+<div class="detail"><p id="list-help">This list includes inputs without a linked position. Reset removes an output override.</p>
+<div id="empty" class="empty"></div>
+<table id="table" hidden><thead><tr><th>Physical input</th><th>Output action</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</div></details>
+<details class="block" id="settings"><summary><span class="symbol keys" aria-hidden="true"></span>Feather settings &amp; firmware</summary>
+<div class="detail">
+<div class="settings-line"><div><div id="keyboard-status"></div><p id="keyboard-note"></p></div><button id="keyboard-mode" disabled>Enable keyboard output</button></div>
+<div class="settings-line"><p>Make the CIRCUITPY drive writable for updates or recovery.</p><button id="restore" disabled>Update / restore mode</button></div>
+<details id="keyboard-upgrade"><summary>Keyboard shortcuts + low-latency update (v5)</summary>
 <p>V5 adds keyboard combinations, separate numpad keys, and learning of modifier-and-key reports. Native passthrough and PowerMic actions remain. HID descriptors are unchanged from v4.</p>
 <a class="download" href="PowerMic_Shortcut_Update.zip" download>Download v5 firmware (.zip)</a>
 <ol>
@@ -50,8 +250,9 @@ details ol { padding-left: 24px; }
 <li>Reset the Feather, reconnect the keypad, then reconnect this page.</li>
 <li>Test all your existing mappings with your monitor before using the update on your approved workstation. If needed, restore the original two files from your backup via Update / restore mode or CircuitPython safe mode.</li>
 </ol>
-<p>V2 has desktop software tests but has not been tested on physical hardware. The previously verified version remains compatible with this page.</p></details><details><summary>Connection log</summary><pre id="log"></pre></details></section>
-<p>This prototype sends only physical keyboard inputs and configured HID actions, not audio or automatic dictation presses. Use only on your personal test PC until approved and validated.</p>
+<p>V2 has desktop software tests but has not been tested on physical hardware. The previously verified version remains compatible with this page.</p></details><details><summary>Connection log</summary><pre id="log"></pre></details>
+</div></details>
+<p id="connection-note"></p>
 </main><script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -120,134 +321,418 @@ function actionLabel(key){
 const flashUntil=new Map(), flashTimers=new Map(), FLASH_MS=650;
 let lastFlashTimer=null;
 function clearHighlights(){
+  lastKey=null;
   for(const timer of flashTimers.values()) clearTimeout(timer);
   flashTimers.clear();flashUntil.clear();clearTimeout(lastFlashTimer);
   $("last-input").classList.remove("active");
   $("last-key").textContent="—";$("last-action").textContent="";
 }
 function highlight(key){
+  lastKey=key;
+  const pos=positionFor(key);
+  if(pos)caps.get(pos.id).classList.add("flash");
   clearTimeout(flashTimers.get(key));
   flashUntil.set(key,Date.now()+FLASH_MS);
   for(const row of $("rows").children)if(row.dataset.key===key)row.classList.add("pressed");
   flashTimers.set(key,setTimeout(()=>{
     flashUntil.delete(key);flashTimers.delete(key);
+    const current=positionFor(key);if(current)caps.get(current.id).classList.remove("flash");
     for(const row of $("rows").children)if(row.dataset.key===key)row.classList.remove("pressed");
   },FLASH_MS));
-  $("last-key").textContent=inputName(key)||key;
-  $("last-action").textContent="· "+actionLabel(key);
+  $("last-key").textContent=(pos?displayPosition(pos)+" · ":"")+(inputName(key)||key);
+  $("last-action").textContent="→ "+actionLabel(key);
   $("last-input").classList.add("active");
   clearTimeout(lastFlashTimer);
   lastFlashTimer=setTimeout(()=>$("last-input").classList.remove("active"),FLASH_MS);
 }
 function status(text,error=false){$("message").textContent=text;$("message").className=error?"error":""}
 function log(line){$("log").textContent=($("log").textContent+line+"\n").slice(-12000)}
-function render(){
-  const online=!!board, usable=online&&!!board.device, editable=usable&&board.learn&&!saving;
-  $("connect").disabled=!!port;
-  $("disconnect").disabled=!port||closing;
-  $("restore").disabled=!online||saving;
-  const keyboardSupported=!!board?.keyboard_supported, keyboardEnabled=!!board?.keyboard_enabled;
-  $("keyboard-mode").disabled=!online||!keyboardSupported||saving||dirty;
-  $("keyboard-mode").textContent=keyboardEnabled?"Disable keyboard output":"Enable keyboard output";
-  $("keyboard-status").textContent=!online?"":keyboardSupported?(keyboardEnabled?"Combined PowerMic + keyboard mode":"Original PowerMic-only mode"):"Firmware update required";
-  $("keyboard-note").textContent=!board?.native_passthrough?"Automatic native key passthrough requires the current firmware below.":keyboardEnabled?(board?.keyboard_combos?"Native passthrough, numpad and shortcuts enabled. PowerMic overrides replace the original input.":"Native keyboard passthrough is enabled. Install v5 for shortcuts and numpad assignments."):"Enable keyboard output to pass through ordinary unassigned keys. This restarts the Feather and changes its HID descriptor.";
-  $("learn").disabled=!usable||saving;
-  $("run").disabled=!usable||!board.learn||dirty||saving;
-  $("save").disabled=!editable||!dirty;
-  $("info").textContent=!online?(port?"Waiting for PowerMic firmware…":"Not connected"):usable?board.name+" · "+board.device:"Feather connected; plug in exactly one supported USB peripheral";
-  $("mode").textContent=!online?"Offline":board.learn?"Learning — HID output paused":"Running saved mappings";
-  $("live-note").hidden=!online;
-  $("live-note").textContent=board?.live_input?"Live button highlights enabled in Learn and Run modes.": "Learn mode highlights enabled. For Run-mode highlights, install the optional firmware update below.";
-  const keys=[...new Set([...Object.keys(mapping),...observed])];
-  $("empty").hidden=keys.length>0;
-  $("empty").textContent=usable?"Click Learn buttons, then press a physical button.":"Connect the Feather and a macro pad to get started.";
-  $("table").hidden=!$("empty").hidden;
-  $("rows").replaceChildren();
-  for(const key of keys){
-    const tr=document.createElement("tr"), id=document.createElement("td"), value=document.createElement("td"), remove=document.createElement("td");
-    tr.dataset.key=key;
-    if((flashUntil.get(key)||0)>Date.now())tr.classList.add("pressed");
-    id.textContent=inputName(key)?inputName(key)+" · "+key:key;id.className="row-id";
-    const select=document.createElement("select");select.setAttribute("aria-label","Action for "+key);
-    const addOption=(parent,val,name)=>{const op=document.createElement("option");op.value=String(val);op.textContent=name;parent.append(op);};
-    addOption(select,0,defaultAction(key));
-    const powerGroup=document.createElement("optgroup");powerGroup.label="PowerMic II";
-    for(const [bit,name] of actions)addOption(powerGroup,bit,name);
-    select.append(powerGroup);
-    if(board?.keyboard_supported){
-      for(const [label,keys] of keyGroups){
-        if(label==="Numpad"&&!board.keyboard_combos)continue;
-        const group=document.createElement("optgroup");group.label="Keyboard · "+label;group.disabled=!board.keyboard_enabled;
-        for(const [usage,name] of keys)addOption(group,"kbd:"+usage,"Keyboard: "+name);
-        select.append(group);
-      }
-    }
-    if(board?.keyboard_combos){
-      const group=document.createElement("optgroup");group.label="Keyboard shortcuts";group.disabled=!board.keyboard_enabled;
-      const current=keyboardAction(mapping[key]);
-      const options=[...shortcutPresets];
-      if(current&&current[0]&&!options.some(([m,k])=>m===current[0]&&k===current[1]))options.push(current);
-      for(const [mask,usage] of options)addOption(group,"chord:"+mask+":"+usage,"Shortcut: "+chordName(mask,usage));
-      select.append(group);
-    }
-    select.value=String(mapping[key]||0);select.disabled=!editable;
-    select.onchange=()=>{
-      const value=keyboardAction(select.value)?select.value:Number(select.value);
-      observed.add(key);
-      if(value)mapping[key]=value;else delete mapping[key];
-      dirty=true;render();
-    };
-    value.append(select);
-    const keyboard=keyboardAction(mapping[key]);
-    if(board?.keyboard_combos&&keyboard){
-      const mods=document.createElement("div");mods.className="modifiers";
-      for(let i=0;i<4;i++){
-        const label=document.createElement("label"), cb=document.createElement("input"), labelText=document.createElement("span");
-        cb.type="checkbox";cb.checked=!!(keyboard[0]&(1<<i));cb.disabled=!editable||!keyboardEnabled;
-        cb.setAttribute("aria-label",modifierNames[i]+" modifier for "+(inputName(key)||key));
-        labelText.textContent=modifierNames[i];
-        cb.onchange=()=>{
-          const mask=cb.checked?keyboard[0]|(1<<i):keyboard[0]&~(1<<i);
-          mapping[key]=mask?"chord:"+mask+":"+keyboard[1]:"kbd:"+keyboard[1];
-          observed.add(key);dirty=true;render();
-        };
-        label.append(cb,labelText);mods.append(label);
-      }
-      value.append(mods);
-    }
-    const del=document.createElement("button");del.textContent="Reset";del.setAttribute("aria-label","Reset override for "+key);del.disabled=!editable||!Object.hasOwn(mapping,key);del.onclick=()=>{observed.add(key);delete mapping[key];dirty=true;render();};remove.append(del);
-    tr.append(id,value,remove);$("rows").append(tr);
+const slot=(id,label,x,y,w,h,style="",hint="")=>({id,label,x,y,w,h,style,hint});
+const doioKeys=Array.from({length:16},(_,i)=>slot("p"+(i+1),String(i+1).padStart(2,"0"),46+83.2*(i%4),39+79.7*Math.floor(i/4),79,74));
+const redKeys=[];
+function redRow(y,labels,widths,x=136){
+  for(const [i,label] of labels.entries()){
+    const width=widths[i];
+    redKeys.push(slot(label,label,x,y,width,53,label.length>2?"small":""));
+    x+=width+6;
   }
 }
+for(let i=0;i<5;i++){
+  const lab=["M1","M2","M3","M4","REC"][i];
+  redKeys.push(slot(lab,lab,308+i*47,36,40,25,"macro","This onboard control may send no USB input."));
+}
+redRow(94,["Esc"],[55]);
+redRow(94,["F1","F2","F3","F4","Map"],[54,54,54,54,54],272);
+redRow(164,["~","1","2","3","4","5","6"],[70,54,54,54,54,54,54]);
+redRow(224,["Tab","Q","W","E","R","T"],[86,54,54,54,54,86]);
+redRow(284,["Caps","A","S","D","F","G"],[100,54,54,54,54,72]);
+redRow(344,["Shift","Z","X","C","V","B"],[126,54,54,54,54,54]);
+redRow(404,["Ctrl","Fn","Alt","N","P"],[70,70,70,54,54]);
+for(let i=0;i<4;i++)redKeys.push(slot("G"+(i+2),"G"+(i+2),36+i*7,121+i*76,70-i*6,68,"side"));
+redKeys.push(slot("G1","G1",596,287,65,109,"side"));
+redKeys.push(slot("Space","Space",480,474,163,61,"space"));
+redKeys.find(k=>k.id==="Fn").hint="Fn may be handled internally and send no USB input.";
+const layouts={
+  doio:{name:"DOIO KB16",width:600,height:402,keys:doioKeys},
+  red:{name:"Redragon K585",width:690,height:626,keys:redKeys}
+};
+let layout="doio",selected="p1",links={},armed=false,bindAfterLearn=false,modTimer=null,seq=0,lastKey=null;
+const preview={doio:{},red:{}};
+const caps=new Map();
+const validInput=k=>typeof k==="string"&&/^(?:(?:key|mkey):[0-9]+(?:\+[0-9]+)?|(?:mouse|consumer):[0-9]+)$/.test(k);
+const shortActions={1:"Transcr.",2:"Prev",4:"Dictate",8:"Next",16:"Rewind",32:"Fwd",64:"Play",128:"Left",256:"Enter",512:"Right"};
+const useful=()=>!!board?.device;
+const canEdit=()=>useful()&&board.learn&&!saving;
+const selectedKey=()=>layouts[layout].keys.find(k=>k.id===selected);
+const displayPosition=s=>layout==="doio"?"Key "+s.label:s.label;
+const readLocal=k=>{try{return localStorage.getItem(k)}catch{return null}};
+let storageFailed=false;
+function saveLocal(k,v){
+  try{localStorage.setItem(k,v)}
+  catch{storageFailed=true}
+}
+function prefId(){return "pm-visual-layout:1:"+board.device}
+function linkId(){return prefId()+":"+layout}
+function storeLinks(){
+  if(!useful())return;
+  saveLocal(prefId(),layout);
+  saveLocal(linkId(),JSON.stringify(links));
+}
+function loadLinks(){
+  links={};
+  if(!useful())return;
+  try{
+    const list=JSON.parse(readLocal(linkId())||"{}");
+    const used=new Set();
+    for(const s of layouts[layout].keys){
+      const key=list[s.id];
+      if(validInput(key)&&!used.has(key)){links[s.id]=key;used.add(key)}
+    }
+  }catch{}
+}
+function cancelCapture(){
+  seq++;clearTimeout(modTimer);modTimer=null;armed=false;bindAfterLearn=false;
+}
+function drawDevice(){
+  const model=layouts[layout], device=$("device");
+  device.className="device "+layout;
+  device.setAttribute("aria-label",model.name+" physical keys");
+  device.innerHTML=layout==="doio"?
+    '<div class="body"></div><div class="well"></div><div class="logo" aria-hidden="true">DOIO</div><div class="knob k1"></div><div class="knob k2"></div><div class="display" id="oled" aria-hidden="true">KB16</div><div class="knob k3"></div>':
+    '<div class="body"></div><div class="shell-face"></div><div class="rest"></div><div class="brandtext" aria-hidden="true">REDRAGON</div><div class="well"></div>';
+  caps.clear();
+  for(const s of model.keys){
+    const cap=document.createElement("button");
+    cap.type="button";cap.className="cap "+s.style;cap.dataset.slot=s.id;
+    const pct=(a,b)=>(a*100/b)+"%";
+    Object.assign(cap.style,{left:pct(s.x,model.width),top:pct(s.y,model.height),width:pct(s.w,model.width),height:pct(s.h,model.height)});
+    if(layout==="red")cap.style.setProperty("--glow","hsl("+Math.round((s.x-105)*.58)+" 90% 65% / .4)");
+    cap.innerHTML='<span class="face"><span class="legend"></span><span class="sub"></span></span><span class="dot" hidden></span>';
+    cap.onclick=()=>chooseSlot(s.id);
+    caps.set(s.id,cap);device.append(cap);
+  }
+}
+function chooseLayout(id,automatic=false){
+  if(!Object.hasOwn(layouts,id))return;
+  cancelCapture();layout=id;selected=id==="doio"?"p1":"Space";
+  if(!automatic&&useful())saveLocal(prefId(),id);
+  loadLinks();drawDevice();clearHighlights();if(!automatic){status("");render()}
+}
+function chooseSlot(id){
+  cancelCapture();selected=id;
+  if(canEdit()&&!links[id])armed=true;
+  status("");paintDevice();renderEditor();
+}
+function visualKind(action){
+  if(typeof action==="number")return "pm";
+  if(keyboardAction(action))return keyboardAction(action)[0]?"shortcut":"kbd";
+  return "native";
+}
+function compactAction(action){
+  if(typeof action==="number")return shortActions[action]||"";
+  const a=keyboardAction(action);
+  if(!a)return "";
+  if(a[0])return "Combo";
+  return usageName(a[1]).replace("Numpad ","Num ").replace("Backspace","Bksp");
+}
+function sourceForAction(key){
+  if(!key)return undefined;
+  return mapping[key]??mapping[splitInput(key)[0]];
+}
+function paintDevice(){
+  const model=layouts[layout], offline=!useful();
+  $("red").setAttribute("aria-pressed",String(layout==="red"));
+  $("doio").setAttribute("aria-pressed",String(layout==="doio"));
+  $("count").textContent=offline?(layout==="doio"?"16 keys":"42 keys + 5 controls"):Object.keys(links).length+" of "+model.keys.length+" linked";
+  if(layout==="doio")$("oled").textContent=armed?"LINK "+selectedKey().label:offline?"KB16":"KEY "+selectedKey().label;
+  for(const s of model.keys){
+    const cap=caps.get(s.id),key=links[s.id],action=offline?preview[layout][s.id]:sourceForAction(key);
+    const kind=(key||action)?visualKind(action):null;
+    const input=key?(inputName(key)||key):"";
+    const label=key?actionLabel(key):action?explicitLabel(action):"";
+    const title=displayPosition(s)+(key?" · "+input:"")+(label?" → "+label:offline?" · Preview":" · Unlinked");
+    cap.setAttribute("aria-label",title);cap.title=title;cap.setAttribute("aria-pressed",String(s.id===selected));
+    cap.classList.toggle("armed",armed&&s.id===selected);
+    cap.classList.toggle("flash",!!key&&((flashUntil.get(key)||0)>Date.now()));
+    if(kind)cap.dataset.kind=kind;else delete cap.dataset.kind;
+    cap.querySelector(".dot").hidden=!kind;
+    const legend=cap.querySelector(".legend"),sub=cap.querySelector(".sub");
+    const showInput=layout==="doio"&&input&&input.length<=5;
+    legend.textContent=showInput?input:s.label;
+    sub.textContent=action?compactAction(action):(layout==="doio"&&input&&!showInput?"Linked":"");
+    if(layout==="red"&&s.style==="macro")sub.textContent="";
+  }
+}
+function positionFor(key){return layouts[layout].keys.find(s=>links[s.id]===key)}
+function linkPosition(key){
+  if(!armed||!canEdit()||!validInput(key))return;
+  const other=positionFor(key);
+  const name=inputName(key)||key;
+  if(other&&other.id!==selected){
+    if(!confirm(name+" is linked to "+displayPosition(other)+". The Feather treats identical inputs as one key. Move this link to "+displayPosition(selectedKey())+"? Cancel to keep the existing link.")){
+      cancelCapture();status("Link unchanged. Give duplicate keys unique codes in VIA or the keypad software.",true);render();return;
+    }
+    delete links[other.id];
+  }
+  const old=links[selected];
+  links[selected]=key;
+  storeLinks();cancelCapture();
+  status(storageFailed?"Position linked for this session. Browser storage is unavailable.":old&&old!==key?"Position updated. Previous output settings remain in All assignments.":"");
+  render();
+}
+function captureInput(key){
+  if(!armed||!canEdit())return;
+  const token=++seq;
+  clearTimeout(modTimer);
+  const code=inputUsage(key);
+  if(code>=224&&code<=231){
+    // A VIA shortcut often sends its modifier first. Let the main key win.
+    modTimer=setTimeout(()=>{if(seq===token)linkPosition(key)},350);
+  }else linkPosition(key);
+}
+function requestLink(){
+  if(!useful()||saving)return;
+  if(armed||bindAfterLearn){cancelCapture();render();return}
+  status("");
+  if(board.learn){armed=true;render()}
+  else{bindAfterLearn=!links[selected];renderEditor();doSend({cmd:"learn",on:true})}
+}
+function setAction(key,value){
+  observed.add(key);
+  if(value)mapping[key]=value;else delete mapping[key];
+  dirty=Object.keys(mapping).length!==Object.keys(board.mapping||{}).length||
+    Object.keys(mapping).some(k=>mapping[k]!==board.mapping?.[k]);
+  status("");render();
+}
+function renderEditor(){
+  const s=selectedKey(),key=links[selected],offline=!useful(),editable=canEdit(),waiting=armed||bindAfterLearn;
+  const previewMode=!board;
+  const action=previewMode?preview[layout][s.id]:mapping[key];
+  const tip=s.hint||((layout==="red"&&s.id.match(/^G[1-5]$/))?"Use a unique keycode for each macro button.":"");
+  $("selected-tag").textContent=s.label;
+  $("selection").textContent=layout==="doio"?"Key "+s.label:s.label+" key";
+  const index=layouts[layout].keys.indexOf(s);
+  $("position").textContent=layout==="doio"?"Row "+(1+Math.floor(index/4))+" · Column "+(1+index%4):"Redragon DITI K585";
+  $("source-state").classList.toggle("waiting",waiting);
+  $("source-name").textContent=armed?"Press the matching key":bindAfterLearn?"Starting Learn mode…":key?inputName(key)||key:previewMode?"Connect to detect input":offline?"Waiting for a keypad":"Position not linked";
+  $("source-id").textContent=key&&!waiting?"  ·  "+key:"";
+  $("source-help").textContent=armed?"Press "+displayPosition(s)+" on your "+layouts[layout].name+".":key&&!waiting?actionLabel(key):"";
+  $("reset").hidden=(!previewMode&&!editable)||!action||waiting;
+  $("reset").onclick=()=>{if(previewMode){delete preview[layout][s.id];render()}else if(canEdit()&&key)setAction(key,0)};
+  $("relink").hidden=!editable||!key||waiting;
+  $("forget").hidden=!editable||!key||waiting;
+  $("learn-one").hidden=offline||saving||!!(key&&editable&&!waiting);
+  $("learn-one").textContent=waiting?"Cancel linking":key?"Edit in Learn mode":board?.learn?"Link this key":"Learn this key";
+  $("learn-one").className=waiting?"":"primary";
+  const known=$("known");known.replaceChildren();
+  if(armed&&editable){
+    const inputs=allKeys().filter(k=>!positionFor(k)&&k!==key);
+    if(inputs.length){
+      const select=document.createElement("select");select.setAttribute("aria-label","Link an existing input");
+      select.add(new Option("Or choose an existing input…",""));
+      for(const k of inputs)select.add(new Option((inputName(k)||k)+" · "+actionLabel(k),k));
+      select.onchange=()=>{if(select.value)linkPosition(select.value)};known.append(select);
+    }
+  }
+  const chooser=$("edit-action");chooser.replaceChildren();
+  $("choice").hidden=waiting||(!previewMode&&!key);
+  if(!$("choice").hidden){
+    const choose=val=>{
+      if(previewMode){if(val)preview[layout][s.id]=val;else delete preview[layout][s.id];paintDevice();renderEditor()}
+      else if(canEdit()&&key)setAction(key,val);
+    };
+    addEditor(chooser,key,action,previewMode||editable,choose,true,previewMode);
+  }
+  let help="";
+  if(previewMode)help="Preview a key’s output here. Connect your Feather to link physical keys and save assignments.";
+  else if(offline)help="Plug a keypad into the Feather’s USB-A port.";
+  else if(waiting)help="Learn mode pauses output. Linking a position keeps the input’s existing action.";
+  else if(!key)help=board.learn?"Click an unlinked key in the picture, then press it on your keypad.":"Select a key in the picture, then choose Learn this key to pair it.";
+  else if(!board.learn)help="Choose Edit in Learn mode to change this assignment. Output will pause.";
+  else help="Choose an output, then save to the Feather. Reset restores the default action.";
+  if(tip)help+=" "+tip;
+  if(key&&!waiting&&!board?.keyboard_enabled&&board?.keyboard_supported)help+=" Enable keyboard output in Feather settings for keyboard actions.";
+  $("edit-prompt").textContent=help;
+}
+$("relink").onclick=requestLink;
+$("learn-one").onclick=requestLink;
+$("forget").onclick=()=>{
+  if(!canEdit())return;
+  delete links[selected];storeLinks();cancelCapture();
+  status("Position unlinked in this browser. The input’s output remains in All assignments.");render();
+};
+$("doio").onclick=()=>{if(layout!=="doio")chooseLayout("doio")};
+$("red").onclick=()=>{if(layout!=="red")chooseLayout("red")};
+
 async function send(msg){
   if(!writer)throw Error("Not connected");
   await writer.write(new TextEncoder().encode(JSON.stringify(msg)+"\n"));
 }
+function allKeys(){return [...new Set([...Object.keys(mapping),...observed,...Object.values(links)])]}
+function addEditor(parent,key,action,editable,choose,main=false,previewMode=false){
+  const select=document.createElement("select");
+  select.setAttribute("aria-label",main?"Output action":"Action for "+key);
+  if(main)select.id="output";
+  const addOption=(group,val,name)=>{const op=document.createElement("option");op.value=String(val);op.textContent=name;group.append(op)};
+  const keyboardEnabled=previewMode||!!board?.keyboard_enabled;
+  const combos=previewMode||!!board?.keyboard_combos;
+  addOption(select,0,previewMode?"Native · Original key":defaultAction(key));
+  const powerGroup=document.createElement("optgroup");powerGroup.label="PowerMic II";
+  for(const [bit,name] of actions)addOption(powerGroup,bit,name);
+  select.append(powerGroup);
+  if(previewMode||board?.keyboard_supported){
+    for(const [label,keys] of keyGroups){
+      if(label==="Numpad"&&!combos)continue;
+      const group=document.createElement("optgroup");group.label="Keyboard · "+label;group.disabled=!keyboardEnabled;
+      for(const [usage,name] of keys)addOption(group,"kbd:"+usage,"Keyboard: "+name);
+      select.append(group);
+    }
+  }
+  const keyboard=keyboardAction(action);
+  if(combos){
+    const group=document.createElement("optgroup");group.label="Keyboard shortcuts";group.disabled=!keyboardEnabled;
+    const options=[...shortcutPresets];
+    if(keyboard?.[0]&&!options.some(([m,k])=>m===keyboard[0]&&k===keyboard[1]))options.push(keyboard);
+    for(const [mask,usage] of options)addOption(group,"chord:"+mask+":"+usage,"Shortcut: "+chordName(mask,usage));
+    select.append(group);
+  }
+  select.value=String(action||0);select.disabled=!editable;
+  select.onchange=()=>choose(keyboardAction(select.value)?select.value:Number(select.value));
+  parent.append(select);
+  if(combos&&keyboard){
+    const mods=document.createElement("div");mods.className="modifiers";
+    for(let i=0;i<4;i++){
+      const label=document.createElement("label"),cb=document.createElement("input"),labelText=document.createElement("span");
+      cb.type="checkbox";cb.checked=!!(keyboard[0]&(1<<i));cb.disabled=!editable||!keyboardEnabled;
+      cb.setAttribute("aria-label",modifierNames[i]+" modifier for "+(key?inputName(key)||key:"preview"));
+      labelText.textContent=modifierNames[i];
+      cb.onchange=()=>{
+        const mask=cb.checked?keyboard[0]|(1<<i):keyboard[0]&~(1<<i);
+        choose(mask?"chord:"+mask+":"+keyboard[1]:"kbd:"+keyboard[1]);
+      };
+      label.append(cb,labelText);mods.append(label);
+    }
+    parent.append(mods);
+  }
+}
+function renderList(){
+  const keys=allKeys();
+  $("list-count").textContent=keys.length?String(keys.length):"";
+  $("empty").hidden=keys.length>0;
+  $("empty").textContent=useful()?"Press a physical key in Learn mode to add an input.":"Connect the Feather and a keypad to see assignments.";
+  $("table").hidden=!keys.length;
+  const rows=$("rows");
+  rows.replaceChildren();
+  if(!$("all").open)return;
+  for(const key of keys){
+    const tr=document.createElement("tr"),id=document.createElement("td"),value=document.createElement("td"),remove=document.createElement("td");
+    tr.dataset.key=key;
+    if((flashUntil.get(key)||0)>Date.now())tr.classList.add("pressed");
+    const pos=positionFor(key);
+    id.textContent=(pos?displayPosition(pos)+" · ":"")+(inputName(key)?inputName(key)+" · ":"")+key;
+    id.className="row-id";
+    addEditor(value,key,mapping[key],canEdit(),val=>{if(canEdit())setAction(key,val)});
+    const del=document.createElement("button");
+    del.textContent="Reset";del.setAttribute("aria-label","Reset override for "+key);del.disabled=!canEdit()||!Object.hasOwn(mapping,key);
+    del.onclick=()=>{if(canEdit())setAction(key,0)};remove.append(del);
+    tr.append(id,value,remove);rows.append(tr);
+  }
+}
+$("all").ontoggle=renderList;
+function render(){
+  const online=!!board,usable=useful(),editable=canEdit();
+  $("connect").hidden=!!port;$("connect").disabled=!!port;
+  $("disconnect").hidden=!port;$("disconnect").disabled=!port||closing||saving;
+  $("restore").disabled=!online||saving||dirty;
+  const keyboardSupported=!!board?.keyboard_supported,keyboardEnabled=!!board?.keyboard_enabled;
+  $("keyboard-mode").disabled=!online||!keyboardSupported||saving||dirty;
+  $("keyboard-mode").textContent=keyboardEnabled?"Disable keyboard output":"Enable keyboard output";
+  $("keyboard-status").textContent=!online?"Keyboard output":keyboardSupported?(keyboardEnabled?"Combined PowerMic + keyboard mode":"Original PowerMic-only mode"):"Firmware update required";
+  $("keyboard-note").textContent=!online?"Connect the Feather to check its USB mode.":!board.native_passthrough?"Install the current firmware for native passthrough.":keyboardEnabled?(board.keyboard_combos?"Native passthrough, numpad keys and shortcuts are enabled.":"Native passthrough is enabled. Install v5 for shortcuts and numpad keys."):"Enable this mode to pass through native keys. The Feather will restart.";
+  $("learn").hidden=!!board?.learn;$("learn").disabled=!usable||saving;
+  $("run").hidden=!board?.learn;$("run").disabled=!usable||!board.learn||saving||dirty;
+  $("save").disabled=!editable||!dirty;
+  $("dirty").hidden=!dirty;$("dirty").textContent=saving?"Saving…":"Unsaved changes";
+  $("info").textContent=!online?(port?"Waiting for Feather…":"Disconnected"):usable?(board.name||"USB input")+" · "+board.device:"Feather connected · No keypad";
+  $("info").classList.toggle("online",online);
+  $("mode").textContent=!online?"Preview":!usable?"Waiting for input":board.learn?"Learning · Output paused":"Running";
+  $("mode").className="mode"+(usable?(board.learn?" learning":" running"):"");
+  $("live-note").textContent=!online?"":board.live_input?"Live highlighting on":"Highlighting in Learn mode only";
+  $("connection-note").textContent=storageFailed?"Browser storage unavailable. Position links only last for this session.":"Position links stay in this browser. Saved output assignments travel with the Feather.";
+  if(lastKey)$("last-action").textContent="→ "+actionLabel(lastKey);
+  paintDevice();renderEditor();renderList();
+}
+let learnStart=0,draft=null;
+function refreshLearn(){
+  if(port&&writer&&canEdit()&&board?.version==="pm-preview-5"&&Date.now()-learnStart>30000){
+    learnStart=Date.now();doSend({cmd:"learn",on:true});
+  }
+}
 function onMessage(msg){
   if(msg.type==="pm-info"){
     const changed=!board||board.device!==msg.device;
+    const priorLearn=!!board?.learn;
+    const wasRequested=bindAfterLearn;
     board=msg;
-    if(changed){clearHighlights();observed.clear();}
-    if(changed||!dirty){mapping={...msg.mapping};dirty=false}
-    if(!msg.learn&&dirty){mapping={...msg.mapping};dirty=false;status("Learn mode ended. Unsaved changes discarded.",true)}
-    render();
-  }else if(msg.type==="input"&&board?.device&&typeof msg.key==="string"&&/^(?:(?:key|mkey):[0-9]+(?:\+[0-9]+)?|(?:mouse|consumer):[0-9]+)$/.test(msg.key)){
-    if(!observed.has(msg.key)){
-      observed.add(msg.key);
-      if(!Object.hasOwn(mapping,msg.key))render();
+    if(changed){
+      cancelCapture();draft=null;observed.clear();saving=false;dirty=false;status("");
+      const pref=useful()?readLocal(prefId()):null;
+      const type=/redragon|diti|k585/i.test(msg.name||"")?"red":/doio|megalodon|kb.?16/i.test(msg.name||"")||msg.device==="d010:1601"?"doio":layout;
+      chooseLayout(pref==="doio"||pref==="red"?pref:type,true);
     }
-    if(board.learn)status("Detected "+(inputName(msg.key)||msg.key)+". Choose its action.");
-    highlight(msg.key);
+    if(!msg.learn&&dirty&&!draft)draft=mapping;
+    if(!dirty||!msg.learn)mapping={...(msg.mapping||{})};
+    if(msg.learn&&dirty&&draft){mapping=draft;draft=null}
+    if(msg.learn){
+      learnStart=Date.now();
+      if(!changed&&!priorLearn&&wasRequested){armed=true;bindAfterLearn=false}
+      if(!priorLearn&&dirty)status("Learn mode resumed. Save your pending changes.");
+    }else{
+      cancelCapture();
+      if(dirty)status("Learn mode ended. The Feather is running its saved settings. Resume Learn mode to save your pending changes.",true);
+      else if(priorLearn)status("Running saved mappings.");
+    }
+    render();
+  }else if(msg.type==="input"&&useful()&&validInput(msg.key)){
+    const key=msg.key;
+    if(!observed.has(key)){observed.add(key);if(!Object.hasOwn(mapping,key))renderList()}
+    if(canEdit()){
+      captureInput(key);
+      refreshLearn();
+    }
+    highlight(key);
   }else if(msg.type==="ack"&&msg.cmd==="keyboard-mode"){
-    status("Restarting with the selected USB output mode. Reconnect the Feather when it appears again.");
+    status("Restarting with the selected USB mode. Reconnect the Feather when it appears again.");
   }else if(msg.type==="ack"&&msg.cmd==="restore"){
-    status("Restarting in update mode. Copy the selected update or backup files before resetting again.");
-  }else if(msg.type==="ack"&&msg.cmd==="save"){
-    saving=false;dirty=false;status("Saved to the Feather.");render();
+    status("Restarting in update mode. Copy your update or backup before the next reset.");
+  }else if(msg.type==="ack"&&msg.cmd==="save"&&saving){
+    saving=false;dirty=false;board.mapping={...mapping};
+    status("Saved to the Feather. Select Run saved mappings to resume output.");render();
   }else if(msg.type==="error"){
-    saving=false;status(msg.message,true);render();log(msg.message);
+    cancelCapture();saving=false;status(msg.message,true);render();log(msg.message);
   }else if(msg.type==="debug"){log(msg.message)}
 }
+
 async function readLoop(){
   let pending="",decoder=new TextDecoder();
   try{
@@ -280,9 +765,9 @@ async function disconnect(confirmDirty=true){
   try{if(writer)writer.releaseLock()}catch{}
   writer=null;reader=null;reading=null;
   try{if(port)await port.close()}catch{}
-  port=null;board=null;dirty=false;saving=false;mapping={};observed.clear();closing=false;clearHighlights();render();
+  port=null;board=null;dirty=false;saving=false;mapping={};observed.clear();closing=false;cancelCapture();draft=null;links={};clearHighlights();render();
 }
-function doSend(msg){return send(msg).catch(e=>{saving=false;status(e.message,true);render()})}
+function doSend(msg){return send(msg).catch(e=>{cancelCapture();saving=false;status(e.message,true);render()})}
 $("connect").onclick=connect;
 $("disconnect").onclick=()=>disconnect();
 $("restore").onclick=()=>{if(confirm("Restart with CIRCUITPY writable? Copy your update or original backup files before the next reset."))doSend({cmd:"restore"})};
@@ -292,9 +777,11 @@ $("keyboard-mode").onclick=()=>{
   const message=enable?"Enable combined PowerMic + keyboard mode? The Feather will restart with a changed HID descriptor. Test at home before using PowerScribe.":"Disable keyboard output and return to the original PowerMic-only descriptor? The Feather will restart; keyboard assignments remain saved but inactive.";
   if(confirm(message))doSend({cmd:"keyboard-mode",on:enable});
 };
-$("learn").onclick=()=>doSend({cmd:"learn",on:true});
-$("run").onclick=()=>doSend({cmd:"learn",on:false});
-$("save").onclick=()=>{saving=true;render();const cleaned=Object.fromEntries(Object.entries(mapping).filter(([,v])=>v));doSend({cmd:"save",device:board.device,mapping:cleaned})};
+$("learn").onclick=()=>{status("");cancelCapture();doSend({cmd:"learn",on:true})};
+$("run").onclick=()=>{cancelCapture();doSend({cmd:"learn",on:false})};
+$("save").onclick=()=>{if(!canEdit()||!dirty)return;cancelCapture();saving=true;render();const cleaned=Object.fromEntries(Object.entries(mapping).filter(([,v])=>v));doSend({cmd:"save",device:board.device,mapping:cleaned})};
 if("serial" in navigator)navigator.serial.addEventListener("disconnect",e=>{if(e.target===port)disconnect(false)});
-render();
+document.addEventListener("click",e=>{if(e.target.closest("#editor,#all,.cap"))refreshLearn()});
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+drawDevice();render();
 </script></body></html>
