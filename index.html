@@ -19,23 +19,27 @@ details ol { padding-left: 24px; }
 .download { display: inline-flex; align-items:center; text-decoration:none; border:1px solid var(--accent); color:var(--accent); padding:9px 12px; border-radius:7px; font-weight:650; }
 .download:hover { background:var(--soft); }
 @media(prefers-reduced-motion:reduce){tr[data-key],#last-input{transition:none}}
+.modifiers { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin:8px 0 2px; font-size:.85rem; color:var(--muted); }
+.modifiers label { display:flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer; }
+.modifiers input { accent-color:var(--accent); width:14px; height:14px; }
 </style></head><body><main>
 <header><div><h1>PowerMic Bridge</h1><p>PowerMic II · USB Host remapper</p></div><div class="bar"><button id="connect" class="primary">Connect Feather</button><button id="disconnect" disabled>Disconnect</button></div></header>
-<section><h2>Connected input</h2><div id="info">Not connected</div><p id="mode">Offline</p><div class="bar"><button id="learn" disabled>Learn buttons</button><button id="run" disabled>Run saved mappings</button><button id="save" class="primary" disabled>Save to Feather</button></div><p id="message" role="status"></p><p>Learn mode pauses all output. Press the buttons you want to assign, choose a PowerMic override or keep Native, save any changes, then select Run.</p><div class="bar"><button id="keyboard-mode" disabled>Enable keyboard output</button><span id="keyboard-status" class="status"></span></div><p id="keyboard-note">Automatic native key passthrough requires the v4 firmware below and combined keyboard mode.</p></section>
+<section><h2>Connected input</h2><div id="info">Not connected</div><p id="mode">Offline</p><div class="bar"><button id="learn" disabled>Learn buttons</button><button id="run" disabled>Run saved mappings</button><button id="save" class="primary" disabled>Save to Feather</button></div><p id="message" role="status"></p><p>Learn mode pauses all output. Press the buttons you want to assign, choose a PowerMic override or keep Native, save any changes, then select Run.</p><div class="bar"><button id="keyboard-mode" disabled>Enable keyboard output</button><span id="keyboard-status" class="status"></span></div><p id="keyboard-note">Native passthrough and keyboard shortcuts require combined keyboard mode.</p></section>
 <section><h2>Button assignments</h2><div id="last-input" role="status" aria-live="polite"><span class="status">Last press</span><strong id="last-key">—</strong><span id="last-action"></span></div><p id="live-note" hidden></p><div id="empty" class="empty">Connect the Feather and a macro pad to get started.</div><table id="table" hidden><thead><tr><th>Physical input</th><th>Output action</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
-<section><h2>Available outputs</h2><p>Transcribe, Previous field, Dictate, Next field, Rewind, Fast forward, Stop / Play, Custom left, Enter / Select, Custom right. Labels describe the HID functions; PowerScribe settings control the actual behavior. Combined mode also supports letters, numbers, punctuation, function keys and common navigation keys.</p><div class="bar"><button id="restore" disabled>Update / restore mode</button></div><p>Update mode restarts the board with its drive writable.</p>
-<details id="keyboard-upgrade"><summary>Native passthrough + PowerMic firmware update (v4)</summary>
-<p>Install v4 to keep unassigned keyboard inputs unchanged while overriding selected buttons with PowerMic actions. A previously enabled combined mode stays enabled; otherwise enable it after installation. Combined mode changes the original PowerMic-only HID descriptor, so PowerScribe compatibility must be re-tested.</p>
-<a class="download" href="PowerMic_Passthrough_Update.zip" download>Download v4 passthrough update (.zip)</a>
+<section><h2>Available outputs</h2><p>Transcribe, Previous field, Dictate, Next field, Rewind, Fast forward, Stop / Play, Custom left, Enter / Select, Custom right. Labels describe the HID functions; PowerScribe settings control the actual behavior. Combined mode also supports standard keyboard keys, distinct numpad keys, and modifier shortcuts.</p><div class="bar"><button id="restore" disabled>Update / restore mode</button></div><p>Update mode restarts the board with its drive writable.</p>
+<details id="keyboard-upgrade" open><summary>Keyboard shortcuts + low-latency update (v5)</summary>
+<p>V5 adds keyboard combinations, separate numpad keys, and learning of modifier-and-key reports. Native passthrough and PowerMic actions remain. HID descriptors are unchanged from v4.</p>
+<a class="download" href="PowerMic_Shortcut_Update.zip" download>Download v5 firmware (.zip)</a>
 <ol>
-<li>On your home PC, back up all files on CIRCUITPY. Unplug the DOIO from the Feather's USB-A port.</li>
-<li>Connect the Feather here, click Update / restore mode, then extract the v4 ZIP.</li>
-<li>Copy boot.py, code.py and pm_core.py from the ZIP's CIRCUITPY folder to the actual CIRCUITPY drive. Keep all existing mapping files, libraries and other files.</li>
-<li>Reset the Feather and reconnect the DOIO and this page. Confirm the currently selected USB mode and existing outputs.</li>
-<li>If needed, click Enable keyboard output, reconnect after the reboot, and click Learn buttons. Assign selected inputs to PowerMic actions. Leave other inputs Native / no override. Save changes and click Run saved mappings.</li>
-<li>Test standard keys in Notepad at home. Verify the PowerMic reports and compatibility with your approved PowerScribe setup. To revert, disable keyboard output, or restore the three backed-up firmware files.</li>
+<li>On your home PC, back up all files on CIRCUITPY. Disconnect your keypad from Feather's USB-A port.</li>
+<li>Connect the Feather here, choose Update / restore mode, and extract the v5 ZIP.</li>
+<li>Copy all five Python files inside the ZIP's CIRCUITPY folder into the root of the actual CIRCUITPY drive. Replace existing files, leaving all libraries and saved profiles intact.</li>
+<li>Reset the Feather, reconnect the keypad and this page. Enable keyboard output if needed.</li>
+<li>In Learn mode, press the input to override. Select a PowerMic action, a keyboard key, or a preset shortcut. For a custom shortcut, select a keyboard key and tick Ctrl, Shift, Alt or Win below it. Save, then Run.</li>
+<li>Test in Notepad first. Check PowerMic reports and then your approved PowerScribe setup.</li>
 </ol>
-<p>v4 retains the v3 profile format and imports v1/v2 profiles if needed. Native keyboard usages, including modifiers, pass through unchanged unless explicitly overridden. Existing explicit keyboard remaps remain saved. Unassigned mouse and media inputs are not forwarded. No audio is added.</p></details>
+<p>A shortcut must be observable in USB reports; arbitrary VIA macros cannot be identified by physical button. A unique F13–F24 key is the most reliable input for a custom shortcut. Existing profiles are imported; v5 saves its own separate profile file. Restore your backed-up files to roll back.</p>
+<p><a href="PowerMic_Passthrough_Update.zip" download>Previous v4 update</a></p></details>
 <details id="upgrade"><summary>Legacy firmware update for live button highlighting (v2)</summary>
 <p>Learn-mode highlights work with your existing firmware. To see physical button highlights while running your saved mappings, install the optional v2 update. Your mappings and USB HID identity stay unchanged.</p>
 <a class="download" href="PowerMic_Live_Highlight_Update.zip" download>Download firmware update (.zip)</a>
@@ -55,34 +59,62 @@ const actions=[[1,"Transcribe"],[2,"Previous field"],[4,"Dictate"],[8,"Next fiel
 const letters=Array.from({length:26},(_,i)=>[4+i,String.fromCharCode(65+i)]);
 const digits=Array.from({length:10},(_,i)=>[30+i,String((i+1)%10)]);
 const commonKeys=[[40,"Enter"],[41,"Escape"],[42,"Backspace"],[43,"Tab"],[44,"Space"],[45,"-"],[46,"="],[47,"["],[48,"]"],[49,"Backslash"],[50,"Non-US #"],[51,";"],[52,"Apostrophe"],[53,"Grave accent"],[54,","],[55,"."],[56,"/"],[57,"Caps Lock"],[73,"Insert"],[74,"Home"],[75,"Page Up"],[76,"Delete"],[77,"End"],[78,"Page Down"],[79,"Right arrow"],[80,"Left arrow"],[81,"Down arrow"],[82,"Up arrow"]];
+const numpad=[[83,"Num Lock"],[84,"Numpad /"],[85,"Numpad *"],[86,"Numpad -"],[87,"Numpad +"],[88,"Numpad Enter"],...Array.from({length:9},(_,i)=>[89+i,"Numpad "+(i+1)]),[98,"Numpad 0"],[99,"Numpad ."],[103,"Numpad ="]];
 const functions=[...Array.from({length:12},(_,i)=>[58+i,"F"+(i+1)]),...Array.from({length:12},(_,i)=>[104+i,"F"+(i+13)])];
-const keyGroups=[["Letters",letters],["Numbers",digits],["Common keys",commonKeys],["Function keys",functions]];
+const keyGroups=[["Letters",letters],["Numbers",digits],["Common keys",commonKeys],["Numpad",numpad],["Function keys",functions]];
 const names=new Map([...actions.map(([v,n])=>[String(v),n]),...keyGroups.flatMap(([,keys])=>keys.map(([v,n])=>["kbd:"+v,"Keyboard: "+n]))]);
 let port=null, reader=null, writer=null, reading=null, board=null, mapping={}, dirty=false, saving=false, closing=false;
 const observed=new Set();
 const nativeModifiers=["Left Ctrl","Left Shift","Left Alt","Left Windows","Right Ctrl","Right Shift","Right Alt","Right Windows"];
+const modifierNames=["Ctrl","Shift","Alt","Win"];
+const shortcutPresets=[[2,42],[1,29],[1,6],[1,25],[1,27],[1,4],[1,22],[3,22],[1,9],[4,43],[2,43],[1,42],[1,76],[1,28]];
+function splitInput(key){const [base,raw]=key.split("+");return [base,Number(raw||0)];}
 function inputUsage(key){
-  const match=/^(?:key|mkey):([0-9]+)$/.exec(key);
+  const match=/^(?:key|mkey):([0-9]+)(?:\+[0-9]+)?$/.exec(key);
   if(!match)return null;
   const code=Number(match[1]);
   return (code>=4&&code<=221)||(code>=224&&code<=231)?code:null;
 }
-function inputName(key){
-  const code=inputUsage(key);
-  if(code===null)return null;
-  if(code>=224)return nativeModifiers[code-224];
+function usageName(code){
+  if(code>=224&&code<=231)return nativeModifiers[code-224];
   const name=names.get("kbd:"+code);
   return name?name.slice("Keyboard: ".length):"USB key "+code;
 }
+function chordName(mask,code){
+  return [...nativeModifiers.flatMap((n,i)=>mask&(1<<i)?[i<4?modifierNames[i]:n]:[]),usageName(code)].join(" + ");
+}
+function inputName(key){
+  const code=inputUsage(key);
+  if(code===null)return null;
+  const [,mask]=splitInput(key);
+  return mask?chordName(mask,code):usageName(code);
+}
+function keyboardAction(action){
+  const str=String(action);
+  let m=/^kbd:([0-9]+)$/.exec(str);
+  if(m)return [0,Number(m[1])];
+  m=/^chord:([0-9]+):([0-9]+)$/.exec(str);
+  return m?[Number(m[1]),Number(m[2])]:null;
+}
+function explicitLabel(action){
+  const chord=keyboardAction(action);
+  if(chord&&chord[0])return "Shortcut: "+chordName(...chord);
+  return names.get(String(action));
+}
 function defaultAction(key){
+  const [base,mask]=splitInput(key);
+  if(mask&&Object.hasOwn(mapping,base)){
+    const inherited=explicitLabel(mapping[base]);
+    if(inherited)return "Inherited: "+inherited+(keyboardAction(mapping[base])&&!board?.keyboard_enabled?" (keyboard off)":"");
+  }
   const name=inputName(key);
   if(board?.native_passthrough&&name!==null)
     return board.keyboard_enabled?"Native: "+name:"Native: "+name+" (keyboard off)";
   return "Unassigned (no output)";
 }
 function actionLabel(key){
-  const assigned=names.get(String(mapping[key]));
-  if(assigned)return assigned+(String(mapping[key]).startsWith("kbd:")&&!board?.keyboard_enabled?" (keyboard off)":"");
+  const assigned=explicitLabel(mapping[key]);
+  if(assigned)return assigned+(keyboardAction(mapping[key])&&!board?.keyboard_enabled?" (keyboard off)":"");
   return defaultAction(key);
 }
 const flashUntil=new Map(), flashTimers=new Map(), FLASH_MS=650;
@@ -101,7 +133,7 @@ function highlight(key){
     flashUntil.delete(key);flashTimers.delete(key);
     for(const row of $("rows").children)if(row.dataset.key===key)row.classList.remove("pressed");
   },FLASH_MS));
-  $("last-key").textContent=key;
+  $("last-key").textContent=inputName(key)||key;
   $("last-action").textContent="· "+actionLabel(key);
   $("last-input").classList.add("active");
   clearTimeout(lastFlashTimer);
@@ -118,7 +150,7 @@ function render(){
   $("keyboard-mode").disabled=!online||!keyboardSupported||saving||dirty;
   $("keyboard-mode").textContent=keyboardEnabled?"Disable keyboard output":"Enable keyboard output";
   $("keyboard-status").textContent=!online?"":keyboardSupported?(keyboardEnabled?"Combined PowerMic + keyboard mode":"Original PowerMic-only mode"):"Firmware update required";
-  $("keyboard-note").textContent=!board?.native_passthrough?"Automatic native key passthrough requires the v4 firmware below.":keyboardEnabled?"Native keyboard passthrough is enabled. PowerMic overrides replace the original key.":"Enable keyboard output to pass through ordinary unassigned keys. This restarts the Feather and changes its HID descriptor.";
+  $("keyboard-note").textContent=!board?.native_passthrough?"Automatic native key passthrough requires the current firmware below.":keyboardEnabled?(board?.keyboard_combos?"Native passthrough, numpad and shortcuts enabled. PowerMic overrides replace the original input.":"Native keyboard passthrough is enabled. Install v5 for shortcuts and numpad assignments."):"Enable keyboard output to pass through ordinary unassigned keys. This restarts the Feather and changes its HID descriptor.";
   $("learn").disabled=!usable||saving;
   $("run").disabled=!usable||!board.learn||dirty||saving;
   $("save").disabled=!editable||!dirty;
@@ -144,19 +176,45 @@ function render(){
     select.append(powerGroup);
     if(board?.keyboard_supported){
       for(const [label,keys] of keyGroups){
+        if(label==="Numpad"&&!board.keyboard_combos)continue;
         const group=document.createElement("optgroup");group.label="Keyboard · "+label;group.disabled=!board.keyboard_enabled;
         for(const [usage,name] of keys)addOption(group,"kbd:"+usage,"Keyboard: "+name);
         select.append(group);
       }
     }
+    if(board?.keyboard_combos){
+      const group=document.createElement("optgroup");group.label="Keyboard shortcuts";group.disabled=!board.keyboard_enabled;
+      const current=keyboardAction(mapping[key]);
+      const options=[...shortcutPresets];
+      if(current&&current[0]&&!options.some(([m,k])=>m===current[0]&&k===current[1]))options.push(current);
+      for(const [mask,usage] of options)addOption(group,"chord:"+mask+":"+usage,"Shortcut: "+chordName(mask,usage));
+      select.append(group);
+    }
     select.value=String(mapping[key]||0);select.disabled=!editable;
     select.onchange=()=>{
-      const value=select.value.startsWith("kbd:")?select.value:Number(select.value);
+      const value=keyboardAction(select.value)?select.value:Number(select.value);
       observed.add(key);
       if(value)mapping[key]=value;else delete mapping[key];
       dirty=true;render();
     };
     value.append(select);
+    const keyboard=keyboardAction(mapping[key]);
+    if(board?.keyboard_combos&&keyboard){
+      const mods=document.createElement("div");mods.className="modifiers";
+      for(let i=0;i<4;i++){
+        const label=document.createElement("label"), cb=document.createElement("input"), labelText=document.createElement("span");
+        cb.type="checkbox";cb.checked=!!(keyboard[0]&(1<<i));cb.disabled=!editable||!keyboardEnabled;
+        cb.setAttribute("aria-label",modifierNames[i]+" modifier for "+(inputName(key)||key));
+        labelText.textContent=modifierNames[i];
+        cb.onchange=()=>{
+          const mask=cb.checked?keyboard[0]|(1<<i):keyboard[0]&~(1<<i);
+          mapping[key]=mask?"chord:"+mask+":"+keyboard[1]:"kbd:"+keyboard[1];
+          observed.add(key);dirty=true;render();
+        };
+        label.append(cb,labelText);mods.append(label);
+      }
+      value.append(mods);
+    }
     const del=document.createElement("button");del.textContent="Reset";del.setAttribute("aria-label","Reset override for "+key);del.disabled=!editable||!Object.hasOwn(mapping,key);del.onclick=()=>{observed.add(key);delete mapping[key];dirty=true;render();};remove.append(del);
     tr.append(id,value,remove);$("rows").append(tr);
   }
@@ -173,7 +231,7 @@ function onMessage(msg){
     if(changed||!dirty){mapping={...msg.mapping};dirty=false}
     if(!msg.learn&&dirty){mapping={...msg.mapping};dirty=false;status("Learn mode ended. Unsaved changes discarded.",true)}
     render();
-  }else if(msg.type==="input"&&board?.device&&typeof msg.key==="string"&&/^(key|mkey|mouse|consumer):[0-9]+$/.test(msg.key)){
+  }else if(msg.type==="input"&&board?.device&&typeof msg.key==="string"&&/^(?:(?:key|mkey):[0-9]+(?:\+[0-9]+)?|(?:mouse|consumer):[0-9]+)$/.test(msg.key)){
     if(!observed.has(msg.key)){
       observed.add(msg.key);
       if(!Object.hasOwn(mapping,msg.key))render();
