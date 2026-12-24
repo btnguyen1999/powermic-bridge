@@ -268,7 +268,21 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 
 
 
-<details id="separate-upgrade" open><summary>Separate PowerMic + keyboard update (v7)</summary>
+<details id="complete-install" open><summary>Complete v7 setup — new Feather</summary>
+<p>Start with an Adafruit Feather RP2040 with USB Type A Host. This complete package includes the working v7 custom CircuitPython runtime, all five bridge Python files, all four required USB parser libraries, a keyboard-mode flag, source files and licenses. No prior RAD or Arduino installation is needed.</p>
+<a class="download" href="PowerMic_Bridge_v7_Complete.zip" download>Download complete v7 setup (.zip)</a>
+<ol>
+<li>Extract the ZIP. Leave the keypad unplugged. Hold BOOT, tap RESET, then release BOOT. Copy <code>PowerMic_Separate_Interfaces.uf2</code> onto the <strong>RPI-RP2</strong> drive. Wait for <strong>CIRCUITPY</strong> to appear.</li>
+<li>Copy <strong>all ten files inside</strong> the ZIP’s <code>CIRCUITPY</code> folder into the <strong>root</strong> of the board’s CIRCUITPY drive. Do not create a nested CIRCUITPY folder. Wait for copying to finish, eject the drive, then tap RESET normally without holding BOOT.</li>
+<li>Connect your keypad to the Feather’s USB-A port. Open this page in desktop Chrome or Edge, click Connect Feather and select its PowerMicII-NS serial connection. Confirm “PowerMic + separate keyboard interfaces” in Feather settings.</li>
+<li>Click Learn buttons, choose the DOIO or Redragon picture, link each physical key, and choose its output. Save to Feather, then Run saved mappings. The pictured key highlights and selects when pressed in Learn or Run mode.</li>
+<li>Test ordinary keys in a text editor, then Dictate and navigation in your PowerScribe setup using a separate audio microphone. A PowerMic assignment replaces the original key; unassigned keys pass through.</li>
+</ol>
+<p>Keyboard output is enabled by default. The package contains no personal mappings or logins. Output assignments are saved on the Feather; picture-position links stay in this browser. Read <code>START_HERE.txt</code> in the ZIP for Windows/macOS setup, checks, recovery and troubleshooting.</p>
+<p>This uses the same v7 runtime and bridge code as the confirmed working setup. A fresh-board installation of this package still needs hands-on validation. It presents PowerMic II buttons, without audio or the v6 website/login macro runner. Device compatibility depends on its USB reports.</p>
+<p class="warning">Existing setup? Back up the entire CIRCUITPY drive privately first. The smaller v7 update below preserves your selected keyboard mode and relies on existing parser libraries. This complete package explicitly enables keyboard output. CIRCUITPY remains visible, so old plaintext password files on an existing board may be readable.</p>
+</details>
+<details id="separate-upgrade"><summary>V7 update — already configured Feather</summary>
 <p>This v5-based release keeps PowerMic’s original report format, with no report ID. Regular keyboard output uses a second HID interface. It requires the included custom CircuitPython 11.0.0 UF2 for the Adafruit Feather RP2040 USB Host.</p>
 <a class="download" href="PowerMic_Separate_Interfaces_Update.zip" download>Download separate-interface update (.zip)</a>
 <ol>
