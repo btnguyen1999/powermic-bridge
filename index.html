@@ -76,6 +76,12 @@ main{padding:26px 0 38px}
 #area-actions{margin-top:auto;display:grid;gap:10px}
 #known select{padding:8px 9px}
 #forget{color:var(--muted)}
+.shortcut-builder{min-width:0;margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:9px}
+.shortcut-builder legend{font-size:13px;font-weight:650;padding:0 5px}
+.shortcut-key-label{display:block;font-size:13px;font-weight:550}
+.shortcut-key-label select{display:block;width:100%;margin-top:5px}
+.shortcut-preview{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--ink)}
+.shortcut-help{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
 .modifiers{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .modifiers label,#editor .modifiers label{display:inline-flex;align-items:center;gap:4px;font-weight:500;cursor:pointer}
 .modifiers input{margin:0;accent-color:var(--accent);width:16px;height:16px}
@@ -831,7 +837,7 @@ function renderEditor(){
   else if(waiting)help="Learn mode pauses output. Linking a position keeps the input’s existing action.";
   else if(!key)help=board.learn?"Click an unlinked key in the picture, then press it on your keypad.":"Select a key in the picture, then choose Learn this key to pair it.";
   else if(!board.learn)help="Choose Edit in Learn mode to change this assignment. Output will pause.";
-  else help="Choose an output, then save to the Feather. Reset restores the default action.";
+  else help="Choose an output, then save to the Feather. For Shift + Tab or another shortcut, select Build a key combination… under Keyboard shortcuts. Reset restores the default action.";
   if(tip)help+=" "+tip;
   if(key&&!waiting&&!board?.keyboard_enabled&&board?.keyboard_supported)help+=" Enable keyboard output in Feather settings for keyboard actions.";
   $("edit-prompt").textContent=help;
@@ -879,15 +885,44 @@ function addEditor(parent,key,action,editable,choose,main=false,previewMode=fals
   const keyboard=keyboardAction(action);
   if(combos){
     const group=document.createElement("optgroup");group.label="Keyboard shortcuts";group.disabled=!keyboardEnabled;
+    addOption(group,"custom-shortcut","Build a key combination…");
     const options=[...shortcutPresets];
     if(keyboard?.[0]&&!options.some(([m,k])=>m===keyboard[0]&&k===keyboard[1]))options.push(keyboard);
     for(const [mask,usage] of options)addOption(group,"chord:"+mask+":"+usage,"Shortcut: "+chordName(mask,usage));
     select.append(group);
   }
   select.value=String(action||0);select.disabled=!editable;
-  select.onchange=()=>choose((keyboardAction(select.value)||isMacro(select.value))?select.value:Number(select.value));
+  select.onchange=()=>{
+    if(select.value==="custom-shortcut"){
+      if(!editable||!keyboardEnabled)return;
+      const [mask,usage]=keyboard||[2,43];
+      choose("chord:"+(mask||2)+":"+usage);
+    }else choose((keyboardAction(select.value)||isMacro(select.value))?select.value:Number(select.value));
+  };
   parent.append(select);
   if(combos&&keyboard){
+    const builder=document.createElement("fieldset");builder.className="shortcut-builder";
+    builder.disabled=!editable||!keyboardEnabled;
+    const legend=document.createElement("legend");legend.textContent="Key combination";
+    builder.append(legend);
+    const keyLabel=document.createElement("label");keyLabel.className="shortcut-key-label";
+    const keyText=document.createElement("span");keyText.textContent="Key";
+    const baseKey=document.createElement("select");
+    baseKey.setAttribute("aria-label","Combination key for "+(key?inputName(key)||key:"preview"));
+    baseKey.disabled=!editable||!keyboardEnabled;
+    for(const [label,keys] of keyGroups){
+      const group=document.createElement("optgroup");group.label=label;
+      for(const [usage,name] of keys)addOption(group,usage,name);
+      baseKey.append(group);
+    }
+    baseKey.value=String(keyboard[1]);
+    baseKey.onchange=()=>{
+      if(!editable||!keyboardEnabled)return;
+      const usage=Number(baseKey.value);
+      if(!keyGroups.some(([,keys])=>keys.some(([k])=>k===usage)))return;
+      choose(keyboard[0]?"chord:"+keyboard[0]+":"+usage:"kbd:"+usage);
+    };
+    keyLabel.append(keyText,baseKey);builder.append(keyLabel);
     const mods=document.createElement("div");mods.className="modifiers";
     for(let i=0;i<4;i++){
       const label=document.createElement("label"),cb=document.createElement("input"),labelText=document.createElement("span");
@@ -895,12 +930,19 @@ function addEditor(parent,key,action,editable,choose,main=false,previewMode=fals
       cb.setAttribute("aria-label",modifierNames[i]+" modifier for "+(key?inputName(key)||key:"preview"));
       labelText.textContent=modifierNames[i];
       cb.onchange=()=>{
+        if(!editable||!keyboardEnabled)return;
         const mask=cb.checked?keyboard[0]|(1<<i):keyboard[0]&~(1<<i);
         choose(mask?"chord:"+mask+":"+keyboard[1]:"kbd:"+keyboard[1]);
       };
       label.append(cb,labelText);mods.append(label);
     }
-    parent.append(mods);
+    builder.append(mods);
+    const preview=document.createElement("p");preview.className="shortcut-preview";
+    preview.setAttribute("aria-live","polite");
+    preview.textContent="Sends: "+chordName(keyboard[0],keyboard[1]);
+    const help=document.createElement("p");help.className="shortcut-help";
+    help.textContent="One physical button sends this combination. Choose a key and check its modifiers; uncheck all for a single key. Save to Feather, then Run saved mappings.";
+    builder.append(preview,help);parent.append(builder);
   }
 }
 function renderList(){
