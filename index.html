@@ -82,6 +82,10 @@ main{padding:26px 0 38px}
 .shortcut-key-label select{display:block;width:100%;margin-top:5px}
 .shortcut-preview{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--ink)}
 .shortcut-help{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+.repeat-label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:13px;font-weight:600}
+.repeat-label input{width:80px;min-width:0;padding:8px 10px;border:1px solid #3b4859;border-radius:8px;background:var(--ctrl);color:var(--ink);font:inherit}
+.repeat-label input:disabled{opacity:.55}
+.repeat-help{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
 .modifiers{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .modifiers label,#editor .modifiers label{display:inline-flex;align-items:center;gap:4px;font-weight:500;cursor:pointer}
 .modifiers input{margin:0;accent-color:var(--accent);width:16px;height:16px}
@@ -270,13 +274,24 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 <details class="block" id="settings"><summary><span class="symbol keys" aria-hidden="true"></span>Feather settings &amp; firmware</summary>
 <div class="detail">
 <div class="settings-line"><div><div id="keyboard-status"></div><p id="keyboard-note"></p></div><button id="keyboard-mode" disabled>Enable keyboard output</button></div>
+<div class="settings-line"><p>Cancel the current keyboard repeat batch and queued batches.</p><button id="repeat-stop" disabled>Stop keyboard repeats</button></div>
 <div class="settings-line"><p>Make the CIRCUITPY drive writable for updates or recovery.</p><button id="restore" disabled>Update / restore mode</button></div>
 
 
 
-<details id="complete-install" open><summary>Complete v7 setup — new Feather</summary>
-<p>Start with an Adafruit Feather RP2040 with USB Type A Host. This complete package includes the working v7 custom CircuitPython runtime, all five bridge Python files, all four required USB parser libraries, a keyboard-mode flag, source files and licenses. No prior RAD or Arduino installation is needed.</p>
-<a class="download" href="PowerMic_Bridge_v7_Complete.zip" download>Download complete v7 setup (.zip)</a>
+<details id="repeat-upgrade" open><summary>Keyboard repeat update (v8) — existing v7 setup</summary>
+<p>Choose 1–100 total taps per physical press for any assigned keyboard key or combination. For example, Left arrow × 5 or Shift + Tab × 3. Holding the source key does not restart a repeat batch. A count of 1 keeps the original held-key behavior. PowerMic actions have no repeat setting.</p>
+<a class="download" href="PowerMic_Repeat_Update_v8.zip" download>Download v8 repeat update (.zip)</a>
+<ol><li>Back up CIRCUITPY privately. Leave the keypad unplugged during the update. Connect this page and select Update / restore mode.</li>
+<li>Extract the ZIP and replace the five Python files in the root of CIRCUITPY. Keep libraries, profiles and your keyboard-mode flag. Wait for copying to finish, then reset normally.</li>
+<li>Reconnect the keypad and this page. Enter Learn mode, select a keyboard output, and set Taps per press. Save to Feather, then Run saved mappings.</li></ol>
+<p>For an existing v7 separate-interface setup, this update reuses your current custom UF2. No UF2 flash is needed. It imports v7 mappings and saves a separate v8 profile. Test new repeat assignments in a text editor first.</p>
+<p>Repeats use 40 ms down and 40 ms release intervals. They serialize keyboard output; a new ordinary input or Escape on the attached device, Learn mode, input-device disconnection or Stop keyboard repeats cancels them. PowerMic reports continue independently. Up to eight batches can be pending; additional requests are ignored until space is available. Website disconnection cancels pending batches, and normal operation continues without the page.</p>
+<p>For a new board or different firmware, use the complete v8 setup below. The README includes rollback instructions. V8 retains the v7 USB descriptors and runtime; hardware validation of the new repeat behavior remains pending.</p>
+</details>
+<details id="complete-install"><summary>Complete v8 setup — new Feather</summary>
+<p>Start with an Adafruit Feather RP2040 with USB Type A Host. This complete package includes the same separate-interface CircuitPython runtime as v7, all five v8 bridge Python files, all four required USB parser libraries, a keyboard-mode flag, source files and licenses. No prior RAD or Arduino installation is needed.</p>
+<a class="download" href="PowerMic_Bridge_v8_Complete.zip" download>Download complete v8 setup (.zip)</a>
 <ol>
 <li>Extract the ZIP. Leave the keypad unplugged. Hold BOOT, tap RESET, then release BOOT. Copy <code>PowerMic_Separate_Interfaces.uf2</code> onto the <strong>RPI-RP2</strong> drive. Wait for <strong>CIRCUITPY</strong> to appear.</li>
 <li>Copy <strong>all ten files inside</strong> the ZIP’s <code>CIRCUITPY</code> folder into the <strong>root</strong> of the board’s CIRCUITPY drive. Do not create a nested CIRCUITPY folder. Wait for copying to finish, eject the drive, then tap RESET normally without holding BOOT.</li>
@@ -285,9 +300,10 @@ td:last-child{text-align:right}td:last-child button{font-size:14px;padding:8px 1
 <li>Test ordinary keys in a text editor, then Dictate and navigation in your PowerScribe setup using a separate audio microphone. A PowerMic assignment replaces the original key; unassigned keys pass through.</li>
 </ol>
 <p>Keyboard output is enabled by default. The package contains no personal mappings or logins. Output assignments are saved on the Feather; picture-position links stay in this browser. Read <code>START_HERE.txt</code> in the ZIP for Windows/macOS setup, checks, recovery and troubleshooting.</p>
-<p>This uses the same v7 runtime and bridge code as the confirmed working setup. A fresh-board installation of this package still needs hands-on validation. It presents PowerMic II buttons, without audio or the v6 website/login macro runner. Device compatibility depends on its USB reports.</p>
+<p>This uses the same USB runtime and PowerMic format as the working v7 setup, with repeat-capable bridge code. The repeat behavior and fresh-board package still need hands-on validation. It presents PowerMic II buttons, without audio or the v6 website/login macro runner. Device compatibility depends on its USB reports.</p>
 <p class="warning">Existing setup? Back up the entire CIRCUITPY drive privately first. The smaller v7 update below preserves your selected keyboard mode and relies on existing parser libraries. This complete package explicitly enables keyboard output. CIRCUITPY remains visible, so old plaintext password files on an existing board may be readable.</p>
 </details>
+<details><summary>Earlier complete v7 setup (without repeats)</summary><a class="download" href="PowerMic_Bridge_v7_Complete.zip" download>Download earlier complete v7 setup (.zip)</a></details>
 <details id="separate-upgrade"><summary>V7 update — already configured Feather</summary>
 <p>This v5-based release keeps PowerMic’s original report format, with no report ID. Regular keyboard output uses a second HID interface. It requires the included custom CircuitPython 11.0.0 UF2 for the Adafruit Feather RP2040 USB Host.</p>
 <a class="download" href="PowerMic_Separate_Interfaces_Update.zip" download>Download separate-interface update (.zip)</a>
@@ -378,8 +394,15 @@ function inputName(key){
   const [,mask]=splitInput(key);
   return mask?chordName(mask,code):usageName(code);
 }
+function repeatParts(action){
+  const match=/^repeat:([0-9]+):(.+)$/.exec(String(action));
+  return match&&Number(match[1])>=2&&Number(match[1])<=100?[Number(match[1]),match[2]]:[1,String(action)];
+}
+const repeatCount=action=>repeatParts(action)[0];
+const repeatBase=action=>repeatParts(action)[1];
+const withRepeat=(base,count)=>count>1?"repeat:"+count+":"+base:base;
 function keyboardAction(action){
-  const str=String(action);
+  const str=repeatBase(action);
   let m=/^kbd:([0-9]+)$/.exec(str);
   if(m)return [0,Number(m[1])];
   m=/^chord:([0-9]+):([0-9]+)$/.exec(str);
@@ -388,7 +411,10 @@ function keyboardAction(action){
 function explicitLabel(action){
   if(isMacro(action))return "Macro: "+macroTitle(action);
   const chord=keyboardAction(action);
-  if(chord&&chord[0])return "Shortcut: "+chordName(...chord);
+  if(chord){
+    const label=chord[0]?"Shortcut: "+chordName(...chord):names.get("kbd:"+chord[1]);
+    return label+(repeatCount(action)>1?" × "+repeatCount(action):"");
+  }
   return names.get(String(action));
 }
 function defaultAction(key){
@@ -452,7 +478,7 @@ function macroControls(){
   $("run").disabled=!useful()||!board?.learn||saving||dirty||macroDirty||macroBusy;
   $("restore").disabled=!board||saving||dirty||macroDirty||macroBusy;
   $("keyboard-mode").disabled=!board?.keyboard_supported||saving||dirty||macroDirty||macroBusy;
-  $("macro-note").textContent=!board?"Connect the Feather to manage saved macros.":!supported?(board.version==="pm-preview-7"?"This v5-based release supports native keys and shortcuts. Multi-step website/login macros are unavailable.":"Install the v6 update below to use multi-step macros."):!board.keyboard_enabled?"Enable keyboard output in Feather settings before running macros.":!board.learn?"Enter Learn mode to create or change macros.":"Learn mode pauses output. Save a macro, assign it to a key, then save the key mapping and Run.";
+  $("macro-note").textContent=!board?"Connect the Feather to manage saved macros.":!supported?(["pm-preview-7","pm-preview-8"].includes(board.version)?"This v5-based release supports native keys and shortcuts. Multi-step website/login macros are unavailable.":"Install the v6 update below to use multi-step macros."):!board.keyboard_enabled?"Enable keyboard output in Feather settings before running macros.":!board.learn?"Enter Learn mode to create or change macros.":"Learn mode pauses output. Save a macro, assign it to a key, then save the key mapping and Run.";
   $("macro-new").disabled=!edit;
   $("macro-starter").disabled=!edit;
   $("macro-pick").disabled=!supported||macroBusy;
@@ -716,8 +742,8 @@ function compactAction(action){
   if(typeof action==="number")return shortActions[action]||"";
   const a=keyboardAction(action);
   if(!a)return "";
-  if(a[0])return "Combo";
-  return usageName(a[1]).replace("Numpad ","Num ").replace("Backspace","Bksp");
+  const label=a[0]?"Combo":usageName(a[1]).replace("Numpad ","Num ").replace("Backspace","Bksp");
+  return label+(repeatCount(action)>1?" ×"+repeatCount(action):"");
 }
 function sourceForAction(key){
   if(!key)return undefined;
@@ -883,6 +909,9 @@ function addEditor(parent,key,action,editable,choose,main=false,previewMode=fals
     select.append(group);
   }
   const keyboard=keyboardAction(action);
+  const repeatSupported=previewMode||!!board?.keyboard_repeat;
+  const count=repeatCount(action);
+  const chooseKeyboard=base=>choose(withRepeat(base,count));
   if(combos){
     const group=document.createElement("optgroup");group.label="Keyboard shortcuts";group.disabled=!keyboardEnabled;
     addOption(group,"custom-shortcut","Build a key combination…");
@@ -891,13 +920,14 @@ function addEditor(parent,key,action,editable,choose,main=false,previewMode=fals
     for(const [mask,usage] of options)addOption(group,"chord:"+mask+":"+usage,"Shortcut: "+chordName(mask,usage));
     select.append(group);
   }
-  select.value=String(action||0);select.disabled=!editable;
+  select.value=keyboard?repeatBase(action):String(action||0);select.disabled=!editable;
   select.onchange=()=>{
     if(select.value==="custom-shortcut"){
       if(!editable||!keyboardEnabled)return;
       const [mask,usage]=keyboard||[2,43];
-      choose("chord:"+(mask||2)+":"+usage);
-    }else choose((keyboardAction(select.value)||isMacro(select.value))?select.value:Number(select.value));
+      chooseKeyboard("chord:"+(mask||2)+":"+usage);
+    }else if(keyboardAction(select.value))chooseKeyboard(select.value);
+    else choose(isMacro(select.value)?select.value:Number(select.value));
   };
   parent.append(select);
   if(combos&&keyboard){
@@ -920,7 +950,7 @@ function addEditor(parent,key,action,editable,choose,main=false,previewMode=fals
       if(!editable||!keyboardEnabled)return;
       const usage=Number(baseKey.value);
       if(!keyGroups.some(([,keys])=>keys.some(([k])=>k===usage)))return;
-      choose(keyboard[0]?"chord:"+keyboard[0]+":"+usage:"kbd:"+usage);
+      chooseKeyboard(keyboard[0]?"chord:"+keyboard[0]+":"+usage:"kbd:"+usage);
     };
     keyLabel.append(keyText,baseKey);builder.append(keyLabel);
     const mods=document.createElement("div");mods.className="modifiers";
@@ -932,17 +962,35 @@ function addEditor(parent,key,action,editable,choose,main=false,previewMode=fals
       cb.onchange=()=>{
         if(!editable||!keyboardEnabled)return;
         const mask=cb.checked?keyboard[0]|(1<<i):keyboard[0]&~(1<<i);
-        choose(mask?"chord:"+mask+":"+keyboard[1]:"kbd:"+keyboard[1]);
+        chooseKeyboard(mask?"chord:"+mask+":"+keyboard[1]:"kbd:"+keyboard[1]);
       };
       label.append(cb,labelText);mods.append(label);
     }
     builder.append(mods);
     const preview=document.createElement("p");preview.className="shortcut-preview";
     preview.setAttribute("aria-live","polite");
-    preview.textContent="Sends: "+chordName(keyboard[0],keyboard[1]);
+    preview.textContent="Sends: "+chordName(keyboard[0],keyboard[1])+(count>1?" × "+count:"");
+    const repeatLabel=document.createElement("label");repeatLabel.className="repeat-label";
+    const repeatTitle=document.createElement("span");repeatTitle.textContent="Taps per press";
+    const repeatInput=document.createElement("input");repeatInput.type="number";
+    const repeatMax=repeatSupported?Math.min(100,Number(board?.max_keyboard_repeat)||100):100;
+    repeatInput.min="1";repeatInput.max=String(repeatMax);repeatInput.step="1";repeatInput.value=String(count);
+    repeatInput.disabled=!editable||!keyboardEnabled||!repeatSupported;
+    repeatInput.setAttribute("aria-label","Taps per press for "+(key?inputName(key)||key:"preview"));
+    repeatInput.onchange=()=>{
+      if(!editable||!keyboardEnabled||!repeatSupported)return;
+      const next=Number(repeatInput.value);
+      if(!Number.isInteger(next)||next<1||next>repeatMax){
+        repeatInput.value=String(count);status("Use a whole number from 1 to "+repeatMax+" for taps per press.",true);return;
+      }
+      choose(withRepeat(repeatBase(action),next));
+    };
+    repeatLabel.append(repeatTitle,repeatInput);
+    const repeatHelp=document.createElement("p");repeatHelp.className="repeat-help";
+    repeatHelp.textContent=!repeatSupported?"Install the v8 repeat update in Feather settings to enable repeated taps.":"1 keeps normal press-and-hold behavior. 2–"+repeatMax+" sends that many taps total, once per press. Escape or a new ordinary keypress on the attached device cancels pending repeats.";
     const help=document.createElement("p");help.className="shortcut-help";
     help.textContent="One physical button sends this combination. Choose a key and check its modifiers; uncheck all for a single key. Save to Feather, then Run saved mappings.";
-    builder.append(preview,help);parent.append(builder);
+    builder.append(preview,repeatLabel,repeatHelp,help);parent.append(builder);
   }
 }
 function renderList(){
@@ -974,11 +1022,12 @@ function render(){
   $("connect").hidden=!!port;$("connect").disabled=!!port;
   $("disconnect").hidden=!port;$("disconnect").disabled=!port||closing||saving;
   $("restore").disabled=!online||saving||dirty||macroDirty||macroBusy;
+  $("repeat-stop").disabled=!online||!board?.keyboard_repeat||!board?.keyboard_enabled;
   const keyboardSupported=!!board?.keyboard_supported,keyboardEnabled=!!board?.keyboard_enabled;
   $("keyboard-mode").disabled=!online||!keyboardSupported||saving||dirty||macroDirty||macroBusy;
   $("keyboard-mode").textContent=keyboardEnabled?"Disable keyboard output":"Enable keyboard output";
   $("keyboard-status").textContent=!online?"Keyboard output":keyboardSupported?(keyboardEnabled?(board?.separate_hid?"PowerMic + separate keyboard interfaces":"Combined PowerMic + keyboard mode"):"Original PowerMic-only mode"):"Firmware update required";
-  $("keyboard-note").textContent=online&&board.version==="pm-preview-7"&&!keyboardSupported?"Install the custom separate-interface UF2 to enable keyboard output.":!online?"Connect the Feather to check its USB mode.":!board.native_passthrough?"Install the current firmware for native passthrough.":keyboardEnabled?(board.keyboard_combos?"Native passthrough, numpad keys and shortcuts are enabled.":"Native passthrough is enabled. Install v5 for shortcuts and numpad keys."):"Enable this mode to pass through native keys. The Feather will restart.";
+  $("keyboard-note").textContent=online&&["pm-preview-7","pm-preview-8"].includes(board.version)&&!keyboardSupported?"Install the custom separate-interface UF2 to enable keyboard output.":!online?"Connect the Feather to check its USB mode.":!board.native_passthrough?"Install the current firmware for native passthrough.":keyboardEnabled?(board.keyboard_combos?"Native passthrough, numpad keys and shortcuts are enabled.":"Native passthrough is enabled. Install v5 for shortcuts and numpad keys."):"Enable this mode to pass through native keys. The Feather will restart.";
   $("learn").hidden=!!board?.learn;$("learn").disabled=!usable||saving;
   $("run").hidden=!board?.learn;$("run").disabled=!usable||!board.learn||saving||dirty||macroDirty||macroBusy;
   $("save").disabled=!editable||!dirty;
@@ -994,7 +1043,7 @@ function render(){
 }
 let learnStart=0,draft=null;
 function refreshLearn(){
-  if(port&&writer&&canEdit()&&["pm-preview-5","pm-preview-6","pm-preview-7"].includes(board?.version)&&Date.now()-learnStart>30000){
+  if(port&&writer&&canEdit()&&["pm-preview-5","pm-preview-6","pm-preview-7","pm-preview-8"].includes(board?.version)&&Date.now()-learnStart>30000){
     learnStart=Date.now();doSend({cmd:"learn",on:true});
   }
 }
@@ -1034,6 +1083,8 @@ function onMessage(msg){
     highlight(key);
   }else if(msg.type==="ack"&&msg.cmd==="keyboard-mode"){
     status("Restarting with the selected USB mode. Reconnect the Feather when it appears again.");
+  }else if(msg.type==="ack"&&msg.cmd==="repeat-stop"){
+    status("Pending keyboard repeats stopped.");
   }else if(msg.type==="ack"&&msg.cmd==="restore"){
     status("Restarting in update mode. Copy your update or backup before the next reset.");
   }else if(msg.type==="ack"&&msg.cmd==="save"&&saving){
@@ -1088,6 +1139,7 @@ $("keyboard-mode").onclick=()=>{
   const message=board?.separate_hid?(enable?"Enable the separate keyboard interface? The Feather restarts. PowerMic keeps its original report format.":"Disable the keyboard interface? The Feather restarts in PowerMic-only mode."):enable?"Enable combined PowerMic + keyboard mode? The Feather will restart with a changed HID descriptor. Test at home before using PowerScribe.":"Disable keyboard output and return to the original PowerMic-only descriptor? The Feather will restart; keyboard assignments remain saved but inactive.";
   if(confirm(message))doSend({cmd:"keyboard-mode",on:enable});
 };
+$("repeat-stop").onclick=()=>doSend({cmd:"repeat-stop"});
 $("learn").onclick=()=>{status("");cancelCapture();doSend({cmd:"learn",on:true})};
 $("run").onclick=()=>{cancelCapture();doSend({cmd:"learn",on:false})};
 $("save").onclick=()=>{if(!canEdit()||!dirty)return;cancelCapture();saving=true;render();const cleaned=Object.fromEntries(Object.entries(mapping).filter(([,v])=>v));doSend({cmd:"save",device:board.device,mapping:cleaned})};
